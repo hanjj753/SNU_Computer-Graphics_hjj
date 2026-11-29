@@ -7,7 +7,7 @@
 | 원문 항목 | 현재 상태 및 근거 |
 | --- | --- |
 | HW2에서 만든 장면을 ray tracing으로 렌더링 | 원본 OBJ의 SHA-256이 HW2/HW4/HW5에서 동일함을 확인했다. 값은 `assets/source_manifest.json`에 기록했다. 컵·물의 닫힌 부피와 상자 모서리는 ray tracing을 위해 재구성한다. |
-| OpenGL/PyGlet 없이 픽셀별 radiance 계산 | `code/tracer.py`의 `render_pass`가 카메라 광선을 생성하고 `trace_path`가 실제 삼각형 교차와 radiance를 누적한다. AST 검사로 GPU/래스터화 렌더러 import가 없는지 검증한다. Pillow는 이미지 입출력에 사용한다. |
+| OpenGL/PyGlet 없이 픽셀별 radiance 계산 | `code/tracer.py`의 `render_pass`가 카메라 광선을 생성하고 `trace_path`가 실제 삼각형 교차와 radiance를 누적한다. CUDA 선택 경로도 직접 작성한 device 함수로 같은 교차·광학 계산을 수행한다. AST 검사로 OpenGL과 기성 렌더러 import가 없는지 검증한다. Pillow는 이미지 입출력에 사용한다. |
 | [10] Ray casting, shadow rays, area-light penumbra | `bvh.py`의 삼각형/AABB 교차, `shadow_transmittance`의 가시성, 천장 면 광원의 층화 샘플링. `detail_shadows.png`에 면 광원/중앙점 광원 비교가 있다. 별도 occluder 테스트로 umbra, 부분 가시성 penumbra, 완전 조명 영역을 확인한다. |
 | [10] 재귀 반사·굴절 | 매끄러운 유전체의 Fresnel/Snell/전반사, 매질 스택, 실제 경계 사이 Beer-Lambert 흡수, glossy 후속 경로를 구현했다. 독립된 장면에서 반사 후 emitter에 도달하는 경로와 앞/뒤 두 경계를 통과해 emitter에 도달하는 굴절 경로를 검사한다. 재귀 적분은 경로 루프로 실행한다. |
 | 광택/투명 물체가 없으면 synthetic 물체 추가 | 원래 장면의 PVC/포장지에 광택이 있고 컵·물이 투명하므로 추가 의무 조건에 해당하지 않는다. `detail_reflections.png`, `detail_refraction.png`로 효과를 보여 준다. |
@@ -26,6 +26,8 @@
 3. 기존 전체 프레임 비교에 같은 좌표의 확대 비교를 더하고 해상도와 spp를 높였다.
 4. 기존 `snu_graphics_hjj` 환경에서 `python main.py`로 실행한다. 별도 설치 목록이나 환경 탐색 스크립트는 사용하지 않는다.
 5. 보고서, A1 시연 포스터, 실행/자산/테스트 검증 도구, 단일 ZIP 패키징 및 무결성 검사를 추가했다.
+
+기존 CPU 구현은 기본 실행 경로로 보존했다. 새 `render --device cuda` 경로는 선택 사항이며 검증 결과는 `outputs/cuda_validation.json`에 기록한다. 로컬 GPU 검증은 작은 프레임과 광학 장면만 사용하며 기존 고샘플 결과·보고서·ZIP을 GPU 결과로 교체하지 않았다.
 
 ## 정확도와 검증 범위
 

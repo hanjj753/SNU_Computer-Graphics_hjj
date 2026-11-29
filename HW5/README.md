@@ -1,6 +1,6 @@
-# HW5 — CPU Ray Tracing
+# HW5 — CPU / Numba CUDA Ray Tracing
 
-[과제 5 명세](https://sites.google.com/view/snucse-graphics2026/programming-assignment-5)에 맞춰 기존 Cornell Box 장면을 CPU에서 직접 ray tracing한다. OpenGL/PyGlet, Blender 렌더러, GPU ray tracing 라이브러리를 사용하지 않는다. NumPy/Pillow/Numba만 필요하다. Numba는 직접 작성한 광선 추적 루프를 CPU 기계어로 컴파일하고 여러 CPU 코어에서 실행한다.
+[과제 5 명세](https://sites.google.com/view/snucse-graphics2026/programming-assignment-5)에 맞춰 기존 Cornell Box 장면을 직접 ray tracing한다. 기존 CPU 구현을 기본으로 유지하고 `--device cuda`로 Numba CUDA 구현을 선택할 수 있다. OpenGL/PyGlet, Blender, 기성 ray tracing 렌더러는 사용하지 않는다. CPU에는 NumPy/Pillow/Numba가 필요하고, GPU에는 NVIDIA GPU와 `numba-cuda`가 추가로 필요하다. 교차·광학·BVH·경로 적분은 직접 작성한 코드다.
 
 ## 바로 실행
 
@@ -17,6 +17,71 @@ python main.py
 저장소 루트에서는 `python HW5/main.py`로 실행한다. 자산 경로는 `main.py` 위치를 기준으로 찾는다.
 
 처음 실행할 때는 Numba JIT 컴파일이 추가로 필요하다. 이후 실행은 캐시를 사용한다. 렌더링 시간과 JIT 준비 시간은 JSON에 분리해 기록한다.
+
+## CUDA 실행
+
+기존 `snu_graphics_hjj` 환경에서 CUDA 12 의존성을 추가한다. `environment.yml`에도 같은 의존성을 기록했다. NVIDIA 드라이버는 설치된 CUDA Toolkit과 호환되어야 한다. 설치 방식은 [Numba-CUDA 공식 문서](https://nvidia.github.io/numba-cuda/user/installation.html)를 따른다.
+
+```powershell
+conda activate snu_graphics_hjj
+python -m pip install "numba-cuda[cu12]==0.30.4"
+cd HW5
+python main.py cuda-info
+
+# 짧은 GPU 실행 확인
+python main.py render --device cuda --width 32 --height 24 --spp 4 --max-depth 24 --diffuse-bounces 6 --output outputs/cuda_smoke.png
+
+# 기존 CPU 경로
+python main.py render --device cpu --preset preview
+
+# 고샘플 GPU 실행 예시
+python main.py render --device cuda --width 640 --height 480 --spp 4096 --max-depth 24 --diffuse-bounces 6 --checkpoint --pass-spp 128 --output outputs/cornell_cuda_4096.png
+```
+
+옵션 없이 `python main.py`를 실행하면 기존 CPU 경로다. GPU 기본 파일명은 `cornell_<preset>_cuda.png`로 CPU 출력과 구분한다. CUDA 초기화 실패는 오류로 반환한다. `compare`와 `benchmark`는 기존 CPU 경로를 유지한다.
+
+GPU 경로도 텍스처, 면 광원·그림자, MIS, 광택, 재귀 반사·굴절, 매질 스택·흡수, 컵 내부 산란, AA·DOF 및 기능 on/off를 계산한다. 장면 구성·BVH 구축은 CPU에서 하고 배열을 GPU에 한 번 전송한다. 기본 FP32 경로 계산과 FP64 샘플 누적을 사용하며 `--cuda-precision float64`는 CPU 대조용이다. FP32에서는 반올림과 확률 분기 차이로 CPU와 픽셀 값이 조금 다를 수 있다.
+
+커널은 픽셀 타일과 작은 샘플 배치로 나눠 실행한다. `--cuda-tile-pixels` 기본값은 16384이고 내부 배치는 기본적으로 한 번에 최대 8 spp다. `--pass-spp`는 진행 출력·체크포인트 간격이다. 전역 출력 배열, 경로별 매질 스택, BVH 스택의 메모리를 구분하고 깊이·VRAM을 검사한다. `--denoise`와 `denoise-file`의 후처리는 CPU에서 수행한다.
+
+새 프로세스의 첫 GPU 실행에는 CUDA JIT 시간이 추가된다. `warmup_seconds`, 장면 전송 시간, 커널 실행 시간은 JSON에 나눠 기록한다. NumPy 2.5가 제거한 `row_stack` 별칭을 참조하는 numba-cuda 0.30.4의 초기화에는 일시적인 호환 처리를 적용하고 즉시 복원한다. 기존 CPU 소스와 NumPy/Numba 버전은 유지했다.
+
+RTX 4060에서 작은 프레임·독립 광학 장면으로 CPU/GPU 대조를 검증했다. 검증 기록은 `outputs/cuda_validation.json`, 테스트는 `tests/test_cuda_backend.py`다. 성능은 아래의 짧은 반복 측정과 640×480·4096 spp 전체 렌더 실측에 기록했다.
+
+## CPU / GPU 짧은 속도 비교
+
+현재 장면의 반사·굴절·컵 내부 산란을 켠 채 640×480, 최대 깊이 24, 난반사 6회, 광원 샘플 4개로 측정했다. CPU는 12스레드 FP64, GPU는 RTX 4060의 기본 FP32 경로 계산·FP64 누적이다. denoising 없이 CPU/GPU를 교대하여 각각 3회 실행한 중앙값이며 JIT·장면 구축·전송·파일 저장은 제외했다.
+
+| 해상도 / spp | CPU | RTX 4060 | GPU 속도 배율 |
+| --- | ---: | ---: | ---: |
+| 640×480 / 8 spp | 2.456초 | 0.914초 | 2.69배 |
+| 640×480 / 16 spp | 4.925초 | 1.632초 | 3.02배 |
+
+짧은 측정에서 얻은 **4096 spp GPU 예상값**은 16 spp 중앙값에 `4096/16 = 256`을 곱한 약 418초(6분 58초)였다. 8·16 spp의 반복 측정 편차를 함께 보면 순수 렌더링은 약 6분 16초~7분 54초이며, 첫 CUDA JIT 약 16초와 장면 준비 등을 더해 전체 약 7~8분으로 추정했다. 이 범위는 짧은 측정의 환산값이며 통계적 신뢰 구간이 아니다. 실제 전체 렌더 측정은 다음 절에 기록했다. 서버 GPU에서는 해당 서버에서 다시 짧게 측정한다.
+
+원시 측정과 계산은 `outputs/device_benchmark.json`에 저장했다. `HW5` 폴더에서 다음 명령으로 다시 측정할 수 있다. 긴 4096 spp 목표는 실행하지 않으며 기본 측정은 워밍업 후 75초의 시간 예산을 사용한다.
+
+```powershell
+python tools/benchmark_devices.py
+```
+
+## CPU / GPU 4096 spp 실측 비교
+
+현재 장면을 **640×480, 4096 spp, 깊이 24, 난반사 6회, 광원 샘플 4개, seed 2026**으로 GPU에서 실제 렌더링했다. denoising 없이 기존 CPU 원본과 비교했으며 장면 설정·렌더링 옵션·노출·톤 매핑의 일치와 CPU 원본 해시 보존을 확인했다. CPU 시간은 기존 전체 렌더 기록이고, GPU 시간은 이번 한 번의 전체 실행 실측이다.
+
+| 백엔드 | 순수 렌더링 시간 | 경로 계산 / 누적 정밀도 |
+| --- | ---: | --- |
+| CPU 12스레드 (기존 실측) | 1313.952초 / 21분 54초 | FP64 / FP64 |
+| RTX 4060 (이번 실측) | 386.941초 / 6분 27초 | FP32 / FP64 |
+
+렌더링 기준 GPU가 **3.40배** 빨랐다. GPU의 Python 프로세스 시작부터 종료까지는 **409.328초 / 6분 49초**로, import·장면/BVH 구축·CUDA 초기화·JIT·진행 이미지·최종 PNG/NPY/JSON 저장을 포함한다. 이 중 CUDA 커널 워밍업은 16.076초였다. 체크포인트 간격은 128 spp, 내부 CUDA 샘플 배치는 8 spp다.
+
+컵 수면·하이라이트와 천장 반사는 시각적으로 거의 일치했다. 저장된 8-bit sRGB PNG의 전체 RGB RMSE는 **0.355/255**, PSNR은 **57.13 dB**, 전체 픽셀의 **99.96875%**는 모든 채널의 차이가 1 이하다. 검은 배경을 제외한 상자 영역의 PSNR도 51.69 dB였다. 다만 차이가 20을 넘는 고립된 픽셀이 3개 있고, 최대 차이는 (330, 367)에서 203이다. 기본 FP32/FP64 백엔드는 반올림·교차 판정·확률 경로 분기 차이로 일부 샘플이 달라질 수 있다. 실제 원본과 확대 차이 패널에 이 차이를 그대로 남겼다. CPU의 선형 RGB 샘플은 저장되어 있지 않아 픽셀 오차는 동일 톤 매핑의 PNG에서 계산했다.
+
+- `outputs/cornell_pvc_reflection_cuda_ss4096.png`, `.json`, `.npy`: GPU 원본, 실행 메타데이터, 선형 RGB.
+- `outputs/pvc_ss4096_cpu_cuda_comparison.png`: 왼쪽 CPU / 오른쪽 GPU 원본 비교.
+- `outputs/pvc_ss4096_cpu_cuda_details.png`: 컵·천장·고립된 밝은 점의 CPU / GPU / 절댓값 차이×16 확대.
+- `outputs/pvc_ss4096_cpu_cuda_comparison.json`: 시간·해시·영역별 PNG 오차·이전 예상값과의 비교.
 
 ## 생성한 결과
 
@@ -75,7 +140,7 @@ python main.py denoise-file outputs/cornell_pvc_reflection_ss4096.png --strength
 | 32768 | 약 2시간 55분 |
 | 65536 | 약 5시간 50분 |
 
-가로·세로 해상도를 각각 `2^N`배 늘리면 픽셀 수가 `4^N`배가 되므로 같은 spp에서 시간도 대략 `4^N`배다. 서버에서는 해당 CPU에서 측정한 짧은 기준 렌더 시간으로 환산해야 한다. 현재 `njit(parallel=True)`/`prange` 구현은 [CPU 병렬 처리](https://numba.readthedocs.io/en/stable/user/parallel.html)이며 GPU 서버에서도 CPU로 실행된다. NVIDIA GPU를 사용하려면 [CUDA 커널](https://nvidia.github.io/numba-cuda/user/kernels.html) 등의 별도 GPU 구현이 필요하다. 이번 작업에서 GPU 이식이나 높은 spp의 추가 실행은 수행하지 않았다.
+가로·세로 해상도를 각각 `2^N`배 늘리면 픽셀 수가 `4^N`배가 되므로 같은 spp에서 시간도 대략 `4^N`배다. 위 시간표는 기존 CPU 구현의 측정값이다. 기본 CPU 경로는 `njit(parallel=True)`/`prange`로 실행하며, 새 GPU 경로는 `--device cuda`로 선택한다. 현재 RTX 4060의 4096 spp 실측은 위 CPU/GPU 비교 절을 참조한다. 서버의 실행 시간은 해당 장비의 짧은 기준 렌더로 별도 추정한다.
 
 ## 렌더링 옵션
 
@@ -96,6 +161,11 @@ python main.py render --preset draft --aperture 0.045 --focus-distance 6.9 --out
 | 옵션 | 의미 |
 | --- | --- |
 | `--preset preview/draft/final` | 해상도·spp·경로 깊이 기본값. 개별 옵션이 우선한다. |
+| `--device cpu/cuda` | `render`의 실행 장치. 기본 cpu. |
+| `--cuda-device` | 사용할 NVIDIA GPU 번호. 기본 0. |
+| `--cuda-precision float32/float64` | GPU 경로의 계산 정밀도. 기본 float32, 누적은 항상 float64. |
+| `--cuda-block-size` | GPU 블록의 스레드 수. 32/64/128/256, 기본 64. |
+| `--cuda-tile-pixels` | 커널당 최대 픽셀 수. 기본 16384. GPU 메모리 부담 조절용. |
 | `--width`, `--height`, `--spp` | 이미지 크기와 픽셀당 카메라 샘플 수 |
 | `--max-depth` | 유전체 경계까지 포함한 최대 광선 경로 길이 |
 | `--diffuse-bounces` | 난반사 방향으로 이어 가는 경로 횟수 상한 |
@@ -158,7 +228,7 @@ python main.py benchmark --repeats 3 --save-linear
 
 기본 128×96, 4 spp, 깊이 12에서 동일한 광학 효과와 seed를 사용한다. BVH/전체 순회를 번갈아 실행한 뒤 중앙값과 속도 비율을 기록한다. 두 렌더의 선형 RGB가 일치하는지도 검사하고, 다르면 명령이 실패한다. `outputs/benchmark/`에 두 PNG, 16배 증폭 차이 이미지, 시간 막대 그림, `timings.json`을 저장한다.
 
-`render_seconds`는 CPU 렌더링 시간이며 파일 저장·JIT·BVH 구축을 제외한다. JSON에는 BVH 구축 시간과 구축+렌더 시간도 별도로 기록한다. 작은 이미지에서는 구축 비용이 전체 시간의 큰 부분일 수 있다. CPU와 스레드 수에 따라 실제 시간은 달라진다.
+`render_seconds`는 선택한 백엔드의 렌더링 시간이며 파일 저장·JIT·BVH 구축을 제외한다. CUDA에서는 커널 launch·동기화를 포함한 wall time이며 장면 업로드와 진행 이미지 복사는 제외한다. 전송 시간은 별도 필드로 기록한다. CPU 벤치마크 JSON에는 BVH 구축 시간과 구축+렌더 시간도 기록한다. 작은 이미지에서는 준비 비용이 전체 시간의 큰 부분일 수 있다.
 
 ## 검증
 
@@ -176,6 +246,8 @@ python -m unittest discover -s tests -v
 - `code/scene.py`, `scene.json`: 장면/재질/자산 로딩과 메시 구성
 - `code/bvh.py`: SAH 구축 및 두 종류 교차 검색
 - `code/tracer.py`, `sampling.py`: 카메라, 광학, BSDF, 광원, 경로 적분과 CPU 병렬화
+- `code/cuda_kernels.py`: CUDA용 교차·광학·부피 산란·경로 적분과 픽셀 커널
+- `code/cuda_backend.py`: GPU 선택, 배열 전송, 타일·샘플 배치, 정밀도와 실행 시간 관리
 - `code/volume.py`: 균질 플라스틱의 산란 거리·등방성 위상함수 및 얇은 셸 광학 길이 근사
 - `code/cup_geometry.py`, `water_surface.py`: 실제 경계 메시 생성
 - `code/denoise.py`: albedo로 나눈 조명을 normal/depth/material guide와 샘플 분산으로 여과하는 à trous 필터

@@ -45,10 +45,15 @@ def _common(parser):
 
 
 def make_parser():
-    parser = argparse.ArgumentParser(description="HW5: standalone CPU ray tracer (no OpenGL/PyGlet)")
+    parser = argparse.ArgumentParser(description="HW5: standalone CPU / Numba-CUDA ray tracer (no OpenGL/PyGlet)")
     commands = parser.add_subparsers(dest="command", required=True)
     single = commands.add_parser("render", help="render the Cornell Box")
     _common(single)
+    single.add_argument("--device", choices=("cpu", "cuda"), default="cpu", help="render backend (default: cpu)")
+    single.add_argument("--cuda-device", type=int, default=0, help="CUDA GPU index (default: 0)")
+    single.add_argument("--cuda-precision", choices=("float32", "float64"), default="float32")
+    single.add_argument("--cuda-block-size", type=int, choices=(32, 64, 128, 256), default=64)
+    single.add_argument("--cuda-tile-pixels", type=int, default=16384, help="bound per-launch path-stack memory")
     single.add_argument("--output", type=Path, help="default: outputs/cornell_<preset>.png")
     single.add_argument("--pass-spp", type=int, default=8, help="samples per progress/checkpoint pass")
     single.add_argument("--checkpoint", action="store_true", help="save a progressive preview after each pass")
@@ -73,6 +78,8 @@ def make_parser():
     saved.add_argument("--strength", type=float, default=.55)
     saved.add_argument("--detail-strength", type=float, default=.35)
     saved.add_argument("--iterations", type=int, choices=range(1, 4), default=1)
+    gpu = commands.add_parser("cuda-info", help="show CUDA GPU/runtime information without rendering")
+    gpu.add_argument("--cuda-device", type=int, default=0)
     return parser
 
 
@@ -98,8 +105,13 @@ def main(argv=None):
     parser = make_parser()
     args = parser.parse_args(argv)
     if args.command == "render" and args.output is None:
-        args.output = ROOT / "outputs" / f"cornell_{args.preset}.png"
+        suffix = "_cuda" if args.device == "cuda" else ""
+        args.output = ROOT / "outputs" / f"cornell_{args.preset}{suffix}.png"
     try:
+        if args.command == "cuda-info":
+            from cuda_backend import cuda_info
+            print(json.dumps(cuda_info(args.cuda_device), indent=2, ensure_ascii=False))
+            return 0
         if args.command == "denoise-file":
             from postprocess import denoise_saved_png
             output, stats = denoise_saved_png(args.input, args.output, strength=args.strength,
@@ -116,6 +128,8 @@ def main(argv=None):
             raise ValueError("exposure must be positive and finite")
         if args.command == "render" and args.pass_spp < 1:
             raise ValueError("pass-spp must be positive")
+        if args.command == "render" and (args.cuda_device < 0 or args.cuda_tile_pixels < 1):
+            raise ValueError("cuda-device must be nonnegative and cuda-tile-pixels must be positive")
         if args.command == "render" and (not math.isfinite(args.denoise_strength) or not 0 <= args.denoise_strength <= 1):
             raise ValueError("denoise-strength must be finite and in [0, 1]")
         if args.command == "benchmark" and args.repeats < 1:
@@ -125,8 +139,9 @@ def main(argv=None):
         scene, config, scene_stats = load_scene(args.config)
         exposure = args.exposure if args.exposure is not None else config["exposure"]
         if not args.quiet:
+            backend = "CUDA" if args.command == "render" and args.device == "cuda" else f"{get_num_threads()} CPU threads"
             print(f"{scene_stats['triangles']:,} triangles, {scene_stats['bvh_nodes']:,} BVH nodes, "
-                  f"{get_num_threads()} CPU threads; first run includes JIT compilation.", flush=True)
+                  f"{backend}; first run includes JIT compilation.", flush=True)
         if args.command != "render":
             from experiments import benchmark, compare
             if args.command == "benchmark":
@@ -144,7 +159,15 @@ def main(argv=None):
                 display_image(linear, exposure).save(args.output.with_stem(args.output.stem + "_progress"))
 
         aovs = {} if args.denoise else None
-        linear, stats = render(scene, config, options, progress=progress, pass_spp=args.pass_spp, aovs=aovs)
+        if args.device == "cuda":
+            from cuda_backend import render_cuda
+            linear, stats = render_cuda(scene, config, options, progress=progress,
+                                        pass_spp=args.pass_spp, aovs=aovs,
+                                        device_index=args.cuda_device, precision=args.cuda_precision,
+                                        threads_per_block=args.cuda_block_size,
+                                        tile_pixels=args.cuda_tile_pixels)
+        else:
+            linear, stats = render(scene, config, options, progress=progress, pass_spp=args.pass_spp, aovs=aovs)
         stats["scene"] = scene_stats
         save_render(args.output, linear, stats, exposure, args.save_linear)
         if args.denoise:
@@ -159,5 +182,5 @@ def main(argv=None):
               f"Render {stats['render_seconds']:.3f}s; {stats['rays']:,} rays; "
               f"{stats['triangle_tests']:,} triangle tests; warmup {stats['warmup_seconds']:.3f}s", flush=True)
         return 0
-    except (ValueError, FileNotFoundError, json.JSONDecodeError) as exc:
+    except (ValueError, FileNotFoundError, json.JSONDecodeError, RuntimeError) as exc:
         parser.error(str(exc))

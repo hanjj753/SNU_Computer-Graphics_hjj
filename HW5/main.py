@@ -1,4 +1,4 @@
-"""Run anywhere: python HW5/main.py [render|compare|benchmark|denoise-file]."""
+"""Run anywhere: python HW5/main.py [render|compare|benchmark|denoise-file|cuda-info]."""
 
 import sys
 from pathlib import Path

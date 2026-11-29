@@ -16,6 +16,8 @@
   - Lambert 난반사와 정규화된 수정 Phong 정반사를 결합하는 모델.
 - [Pillow](https://pillow.readthedocs.io/en/stable/), [NumPy](https://numpy.org/doc/stable/), [Numba](https://numba.readthedocs.io/en/stable/)
   - 이미지 입출력, 배열 처리 및 CPU JIT/병렬화에 사용하는 외부 라이브러리. 광선 교차, 가시성, BRDF, 적분기와 BVH는 과제 코드다.
+- NVIDIA [Numba-CUDA 설치](https://nvidia.github.io/numba-cuda/user/installation.html), [CUDA 커널](https://nvidia.github.io/numba-cuda/user/kernels.html), [메모리 관리](https://nvidia.github.io/numba-cuda/reference/memory.html)
+  - CPU 알고리즘을 직접 CUDA device 함수로 옮기고, 고정 로컬 스택·GPU 배열 전송·픽셀 커널·타일 실행을 구성할 때 참고했다. 기존 CPU 렌더러는 보존하며 기성 GPU 렌더러를 호출하지 않는다.
 
 ## 앞선 과제에서 가져온 자산과 코드
 

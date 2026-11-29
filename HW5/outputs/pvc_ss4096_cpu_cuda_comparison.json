@@ -1,0 +1,156 @@
+{
+  "resolution": [
+    640,
+    480
+  ],
+  "spp": 4096,
+  "denoising": false,
+  "same_render_options": true,
+  "same_scene_config": true,
+  "cpu": {
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\outputs\\cornell_pvc_reflection_ss4096.png",
+    "measurement": "existing full CPU render, not rerun",
+    "threads": 12,
+    "path_precision": "float64",
+    "render_seconds": 1313.951599999913,
+    "rays": 6121301824,
+    "sha256": "85aa4741ac6ac7d4ff457cc9cc8acbb1f92ff87badeb5bc69708081196b4a883"
+  },
+  "gpu": {
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\outputs\\cornell_pvc_reflection_cuda_ss4096.png",
+    "measurement": "new full CUDA render",
+    "device": "NVIDIA GeForce RTX 4060",
+    "path_precision": "float32",
+    "accumulation_precision": "float64",
+    "render_seconds": 386.94093559938483,
+    "process_wall_seconds": 409.32831939996686,
+    "process_wall_timing": "Python renderer subprocess start to exit, including imports, scene/BVH, CUDA initialization/JIT, progress previews and PNG/NPY/JSON saves",
+    "jit_warmup_seconds": 16.075921999989077,
+    "rays": 6121051502,
+    "sha256": "37a4fb1a53ac6e659479c4b030688b96d7536b7b272d9fc1eb59adbbc753f5f3"
+  },
+  "cpu_render_over_gpu_render_speedup": 3.395742034800626,
+  "earlier_gpu_render_estimate_seconds": 417.9180800020695,
+  "actual_minus_estimate_fraction": -0.07412252755978217,
+  "metric_space": "8-bit display sRGB after identical exposure and tone mapping; not linear radiance",
+  "whole_image": {
+    "mae_levels_0_255": 0.00864040798611111,
+    "rmse_levels_0_255": 0.3548629797189332,
+    "psnr_db": 57.129589710337655,
+    "p95_abs_channel_levels": 0.0,
+    "p99_abs_channel_levels": 0.0,
+    "max_abs_channel_levels": 203.0,
+    "mean_signed_gpu_minus_cpu_rgb_levels": [
+      -0.006930338541666667,
+      -0.006292317708333333,
+      -0.005686848958333333
+    ],
+    "fraction_pixels_with_max_abs_channel_le_1": 0.9996875,
+    "pixels_max_abs_channel_gt_1": 96,
+    "pixels_max_abs_channel_gt_20": 3
+  },
+  "regions": {
+    "inner_box": {
+      "bounds_xyxy": [
+        181,
+        112,
+        474,
+        411
+      ],
+      "mae_levels_0_255": 0.029008336472351903,
+      "rmse_levels_0_255": 0.6634991966549076,
+      "psnr_db": 51.693995581280475,
+      "p95_abs_channel_levels": 0.0,
+      "p99_abs_channel_levels": 1.0,
+      "max_abs_channel_levels": 203.0,
+      "mean_signed_gpu_minus_cpu_rgb_levels": [
+        -0.02256668987637974,
+        -0.02093440021916057,
+        -0.019370598239866678
+      ],
+      "fraction_pixels_with_max_abs_channel_le_1": 0.9989498556051457
+    },
+    "cup": {
+      "bounds_xyxy": [
+        240,
+        304,
+        318,
+        382
+      ],
+      "mae_levels_0_255": 0.030407626561472716,
+      "rmse_levels_0_255": 0.20419123616068874,
+      "psnr_db": 61.930061641979606,
+      "p95_abs_channel_levels": 0.0,
+      "p99_abs_channel_levels": 1.0,
+      "max_abs_channel_levels": 5.0,
+      "mean_signed_gpu_minus_cpu_rgb_levels": [
+        -0.02465483234714004,
+        -0.026298487836949377,
+        -0.020874424720578568
+      ],
+      "fraction_pixels_with_max_abs_channel_le_1": 0.9970414201183432
+    },
+    "ceiling": {
+      "bounds_xyxy": [
+        187,
+        113,
+        464,
+        174
+      ],
+      "mae_levels_0_255": 0.004557021956560336,
+      "rmse_levels_0_255": 0.07782224558335787,
+      "psnr_db": 70.30872844185602,
+      "p95_abs_channel_levels": 0.0,
+      "p99_abs_channel_levels": 0.0,
+      "max_abs_channel_levels": 7.0,
+      "mean_signed_gpu_minus_cpu_rgb_levels": [
+        -0.002840740959933716,
+        -0.0023672841332780968,
+        -0.002426466236610049
+      ],
+      "fraction_pixels_with_max_abs_channel_le_1": 0.9997632715866722
+    }
+  },
+  "cpu_linear_rgb_mean": [
+    0.0852938452873742,
+    0.05669090973167095,
+    0.06545706117139707
+  ],
+  "gpu_linear_rgb_mean": [
+    0.08603968752711728,
+    0.05672110831438173,
+    0.06547917351625178
+  ],
+  "comparison": "D:\\Workspace\\Computer Graphics\\HW5\\outputs\\pvc_ss4096_cpu_cuda_comparison.png",
+  "details": "D:\\Workspace\\Computer Graphics\\HW5\\outputs\\pvc_ss4096_cpu_cuda_details.png",
+  "notes": [
+    "Default CPU FP64 and CUDA FP32 are compared, with the same seed and optical settings.",
+    "Small differences can arise from rounding, intersection tolerances and stochastic branch changes.",
+    "CPU linear RGB samples were not saved; pixel metrics compare saved lossless PNGs.",
+    "Both raw images are unfiltered; the diagnostic absolute-difference panel is amplified x16.",
+    "Three isolated pixels differ by more than 20 display levels; largest is (330,367), CPU [168,49,63], GPU [255,252,252]."
+  ],
+  "largest_difference_pixel": {
+    "xy": [
+      330,
+      367
+    ],
+    "cpu_rgb": [
+      168,
+      49,
+      63
+    ],
+    "gpu_rgb": [
+      255,
+      252,
+      252
+    ],
+    "max_abs_channel_levels": 203.0
+  },
+  "diagnostic_outlier_crop_xyxy": [
+    310,
+    347,
+    350,
+    387
+  ]
+}
