@@ -43,7 +43,7 @@ class CudaParityTests(unittest.TestCase):
     def setUpClass(cls):
         set_num_threads(2)
         cls.cuda = require_cuda()
-        cls.scene, cls.config, _ = load_scene()
+        cls.scene, cls.config, cls.scene_info = load_scene()
         from cuda_kernels import build_kernels
         cls.build_kernels = staticmethod(build_kernels)
 
@@ -91,6 +91,49 @@ class CudaParityTests(unittest.TestCase):
         self.assertGreater(a.max(), 0.)
         self.assertLess(np.sqrt(np.mean((a - cpu) ** 2)), .015)
         self.assertLess(np.percentile(np.abs(a - cpu), 95), .002)
+
+    def test_fp32_grazing_cup_shadow_does_not_repeat_exit_gain(self):
+        # Captured camera rays include the 16384-spp firefly and three genuine
+        # bright samples. Keep the original cup's scattering law even if the
+        # photograph-matching defaults change; do not hide errors by clamping.
+        materials = self.scene.materials.copy()
+        plastic = self.scene_info['materials'].index('plastic')
+        materials[plastic, 14:16] = [.08, 14.]
+        scene = self.scene._replace(materials=materials)
+        directions = np.array([
+            [-.0845550000667572, -.2159743309020996, -.9727309942245483],
+            [-.08478490263223648, -.2160624861717224, -.9726913571357727],
+            [-.0842023566365242, -.2161599099636078, -.9727203249931335],
+            [-.08483295142650604, -.2156980186700821, -.9727680683135986],
+        ], dtype=np.float32)
+        origins = np.tile(np.array([1.437600016593933, 1.4746999740600586, 5.061399936676025],
+                                  dtype=np.float32), (4, 1))
+        seeds = np.array([1544361488, 4038813116, 2366928523, 1253992224], dtype=np.uint32)
+        flags = np.array([1,1,1,1,1,1,1,0,1], dtype=np.int64)
+        colors = self.cuda.to_device(np.zeros((4, 3)))
+        counts = self.cuda.to_device(np.zeros((4, 2), dtype=np.int64))
+        kernel = self.build_kernels('float32')[1]
+        with _cuda_compile_context():
+            kernel[1,32](upload_scene(scene, 'float32'), self.cuda.to_device(flags),
+                          self.cuda.to_device(origins), self.cuda.to_device(directions),
+                          self.cuda.to_device(seeds), 24, 6, 4, colors, counts)
+            self.cuda.synchronize()
+        gpu = colors.copy_to_host()
+        cpu = np.array([trace_path(tuple(map(float, origin)), tuple(map(float, direction)),
+                                   scene, flags, 24, 6, 4, seed)[0]
+                        for origin, direction, seed in zip(origins, directions, seeds)])
+        self.assertLess(gpu[0].max(), 2.)  # Previously approximately 9.1e7.
+        self.assertGreater(gpu[1:].max(), 50.)  # Real highlights stay intact.
+        np.testing.assert_allclose(gpu, cpu, rtol=3e-5, atol=1e-5)
+
+    def test_sparse_pixel_replay_matches_full_frame_samples(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+        from replay_cuda_pixel import replay
+        options = RenderOptions(width=16, height=12, spp=4, max_depth=12, diffuse_bounces=3)
+        image, _ = render_cuda(self.scene, self.config, options)
+        values, counts, _ = replay(self.scene, self.config, options, 9, 6)
+        np.testing.assert_allclose(values.mean(axis=0), image[6, 9], rtol=2e-6, atol=1e-8)
+        self.assertGreater(int(counts[:, 0].sum()), 0)
 
     def test_intersection_bvh_and_bruteforce_match(self):
         rng = np.random.default_rng(19)

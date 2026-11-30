@@ -1,0 +1,619 @@
+{
+  "resolution": [
+    320,
+    240
+  ],
+  "spp": 256,
+  "denoising": false,
+  "same_seed_and_camera": true,
+  "selected": "walls",
+  "candidates": {
+    "before": {
+      "render_seconds": 6.011285200016573,
+      "regions": {
+        "back": {
+          "photo_mean_rgb": [
+            171.59761904761905,
+            169.6154761904762,
+            184.175
+          ],
+          "render_mean_rgb": [
+            177.99642857142857,
+            170.30357142857142,
+            184.05238095238096
+          ],
+          "mean_color_rmse": 3.7163276591066676
+        },
+        "red": {
+          "photo_mean_rgb": [
+            187.25379939209728,
+            87.98024316109422,
+            98.92553191489361
+          ],
+          "render_mean_rgb": [
+            189.94072948328267,
+            92.75075987841946,
+            105.98024316109422
+          ],
+          "mean_color_rmse": 5.155785547404212
+        },
+        "green": {
+          "photo_mean_rgb": [
+            37.31395348837209,
+            52.52325581395349,
+            47.166666666666664
+          ],
+          "render_mean_rgb": [
+            33.51162790697674,
+            46.75581395348837,
+            40.151162790697676
+          ],
+          "mean_color_rmse": 5.684433717751041
+        },
+        "cup": {
+          "photo_mean_rgb": [
+            182.74107142857142,
+            177.49553571428572,
+            188.61160714285714
+          ],
+          "render_mean_rgb": [
+            182.53125,
+            176.81696428571428,
+            187.6875
+          ],
+          "mean_color_rmse": 0.6729185753221623
+        }
+      },
+      "config": {
+        "camera": {
+          "eye": [
+            1.4376,
+            1.4747,
+            5.0614
+          ],
+          "target": [
+            1.3705,
+            1.7685,
+            -1.5
+          ],
+          "up": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "fov": 52.6253,
+          "focus_distance": 6.9,
+          "aperture": 0.0
+        },
+        "light": {
+          "center": [
+            1.45,
+            3.002,
+            -1.5
+          ],
+          "width": 0.6,
+          "depth": 0.6,
+          "radiance": [
+            79.17,
+            89.72,
+            105.56
+          ],
+          "directional_power": 1.45
+        },
+        "exposure": 2.4,
+        "materials": {
+          "back": {
+            "color": [
+              0.625,
+              0.72,
+              0.82
+            ],
+            "specular": 0.035,
+            "exponent": 32.0
+          },
+          "floor": {
+            "color": [
+              0.65,
+              0.73,
+              0.85
+            ],
+            "specular": 0.01,
+            "exponent": 32.0
+          },
+          "ceiling": {
+            "color": [
+              0.89,
+              1.0,
+              1.0
+            ],
+            "specular": 0.38,
+            "exponent": 1800.0
+          },
+          "red": {
+            "color": [
+              0.693,
+              0.0704,
+              0.0825
+            ],
+            "specular": 0.16,
+            "exponent": 32.0
+          },
+          "green": {
+            "color": [
+              0.057,
+              0.31,
+              0.15
+            ],
+            "specular": 0.18,
+            "exponent": 48.0
+          },
+          "mint": {
+            "color": [
+              0.2,
+              0.73,
+              0.43
+            ],
+            "specular": 0.03,
+            "exponent": 9.0
+          },
+          "ground": {
+            "color": [
+              0.3,
+              0.19,
+              0.1
+            ],
+            "specular": 0.0,
+            "exponent": 16.0
+          },
+          "box": {
+            "color": [
+              0.8,
+              0.8,
+              0.84
+            ],
+            "specular": 0.045,
+            "exponent": 20.0
+          },
+          "plastic": {
+            "color": [
+              0.85,
+              0.86,
+              0.88
+            ],
+            "ior": 1.49,
+            "absorption": [
+              0.1,
+              2.3,
+              3.0
+            ],
+            "diffuse_interface": 0.08,
+            "scattering": 14.0
+          },
+          "water": {
+            "ior": 1.333,
+            "absorption": [
+              0.18,
+              0.07,
+              0.035
+            ]
+          }
+        }
+      }
+    },
+    "walls": {
+      "render_seconds": 5.9949320000596344,
+      "regions": {
+        "back": {
+          "photo_mean_rgb": [
+            171.59761904761905,
+            169.6154761904762,
+            184.175
+          ],
+          "render_mean_rgb": [
+            174.99761904761905,
+            170.18333333333334,
+            183.82738095238096
+          ],
+          "mean_color_rmse": 2.0002750425013636
+        },
+        "red": {
+          "photo_mean_rgb": [
+            187.25379939209728,
+            87.98024316109422,
+            98.92553191489361
+          ],
+          "render_mean_rgb": [
+            188.9741641337386,
+            90.08966565349544,
+            101.33890577507599
+          ],
+          "mean_color_rmse": 2.1002929545456603
+        },
+        "green": {
+          "photo_mean_rgb": [
+            37.31395348837209,
+            52.52325581395349,
+            47.166666666666664
+          ],
+          "render_mean_rgb": [
+            32.593023255813954,
+            46.71705426356589,
+            40.065891472868216
+          ],
+          "mean_color_rmse": 5.955954081344935
+        },
+        "cup": {
+          "photo_mean_rgb": [
+            182.74107142857142,
+            177.49553571428572,
+            188.61160714285714
+          ],
+          "render_mean_rgb": [
+            181.47321428571428,
+            176.69196428571428,
+            187.51339285714286
+          ],
+          "mean_color_rmse": 1.0738192574260563
+        }
+      },
+      "config": {
+        "camera": {
+          "eye": [
+            1.4376,
+            1.4747,
+            5.0614
+          ],
+          "target": [
+            1.3705,
+            1.7685,
+            -1.5
+          ],
+          "up": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "fov": 52.6253,
+          "focus_distance": 6.9,
+          "aperture": 0.0
+        },
+        "light": {
+          "center": [
+            1.45,
+            3.002,
+            -1.5
+          ],
+          "width": 0.6,
+          "depth": 0.6,
+          "radiance": [
+            79.17,
+            89.72,
+            105.56
+          ],
+          "directional_power": 1.45
+        },
+        "exposure": 2.4,
+        "materials": {
+          "back": {
+            "color": [
+              0.59,
+              0.72,
+              0.82
+            ],
+            "specular": 0.035,
+            "exponent": 32.0
+          },
+          "floor": {
+            "color": [
+              0.65,
+              0.73,
+              0.85
+            ],
+            "specular": 0.01,
+            "exponent": 32.0
+          },
+          "ceiling": {
+            "color": [
+              0.89,
+              1.0,
+              1.0
+            ],
+            "specular": 0.38,
+            "exponent": 1800.0
+          },
+          "red": {
+            "color": [
+              0.68,
+              0.065,
+              0.0725
+            ],
+            "specular": 0.16,
+            "exponent": 32.0
+          },
+          "green": {
+            "color": [
+              0.057,
+              0.31,
+              0.15
+            ],
+            "specular": 0.18,
+            "exponent": 48.0
+          },
+          "mint": {
+            "color": [
+              0.2,
+              0.73,
+              0.43
+            ],
+            "specular": 0.03,
+            "exponent": 9.0
+          },
+          "ground": {
+            "color": [
+              0.3,
+              0.19,
+              0.1
+            ],
+            "specular": 0.0,
+            "exponent": 16.0
+          },
+          "box": {
+            "color": [
+              0.8,
+              0.8,
+              0.84
+            ],
+            "specular": 0.045,
+            "exponent": 20.0
+          },
+          "plastic": {
+            "color": [
+              0.85,
+              0.86,
+              0.88
+            ],
+            "ior": 1.49,
+            "absorption": [
+              0.1,
+              2.3,
+              3.0
+            ],
+            "diffuse_interface": 0.08,
+            "scattering": 14.0
+          },
+          "water": {
+            "ior": 1.333,
+            "absorption": [
+              0.18,
+              0.07,
+              0.035
+            ]
+          }
+        }
+      }
+    },
+    "walls_cup": {
+      "render_seconds": 5.74414500000421,
+      "regions": {
+        "back": {
+          "photo_mean_rgb": [
+            171.59761904761905,
+            169.6154761904762,
+            184.175
+          ],
+          "render_mean_rgb": [
+            174.90357142857144,
+            170.1547619047619,
+            183.85595238095237
+          ],
+          "mean_color_rmse": 1.942673553806489
+        },
+        "red": {
+          "photo_mean_rgb": [
+            187.25379939209728,
+            87.98024316109422,
+            98.92553191489361
+          ],
+          "render_mean_rgb": [
+            188.92705167173253,
+            90.06231003039514,
+            101.33738601823708
+          ],
+          "mean_color_rmse": 2.077804599038757
+        },
+        "green": {
+          "photo_mean_rgb": [
+            37.31395348837209,
+            52.52325581395349,
+            47.166666666666664
+          ],
+          "render_mean_rgb": [
+            32.58914728682171,
+            46.674418604651166,
+            40.03488372093023
+          ],
+          "mean_color_rmse": 5.983171353282622
+        },
+        "cup": {
+          "photo_mean_rgb": [
+            182.74107142857142,
+            177.49553571428572,
+            188.61160714285714
+          ],
+          "render_mean_rgb": [
+            179.57589285714286,
+            174.34821428571428,
+            185.47321428571428
+          ],
+          "mean_color_rmse": 3.1503173009259897
+        }
+      },
+      "config": {
+        "camera": {
+          "eye": [
+            1.4376,
+            1.4747,
+            5.0614
+          ],
+          "target": [
+            1.3705,
+            1.7685,
+            -1.5
+          ],
+          "up": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "fov": 52.6253,
+          "focus_distance": 6.9,
+          "aperture": 0.0
+        },
+        "light": {
+          "center": [
+            1.45,
+            3.002,
+            -1.5
+          ],
+          "width": 0.6,
+          "depth": 0.6,
+          "radiance": [
+            79.17,
+            89.72,
+            105.56
+          ],
+          "directional_power": 1.45
+        },
+        "exposure": 2.4,
+        "materials": {
+          "back": {
+            "color": [
+              0.59,
+              0.72,
+              0.82
+            ],
+            "specular": 0.035,
+            "exponent": 32.0
+          },
+          "floor": {
+            "color": [
+              0.65,
+              0.73,
+              0.85
+            ],
+            "specular": 0.01,
+            "exponent": 32.0
+          },
+          "ceiling": {
+            "color": [
+              0.89,
+              1.0,
+              1.0
+            ],
+            "specular": 0.38,
+            "exponent": 1800.0
+          },
+          "red": {
+            "color": [
+              0.68,
+              0.065,
+              0.0725
+            ],
+            "specular": 0.16,
+            "exponent": 32.0
+          },
+          "green": {
+            "color": [
+              0.057,
+              0.31,
+              0.15
+            ],
+            "specular": 0.18,
+            "exponent": 48.0
+          },
+          "mint": {
+            "color": [
+              0.2,
+              0.73,
+              0.43
+            ],
+            "specular": 0.03,
+            "exponent": 9.0
+          },
+          "ground": {
+            "color": [
+              0.3,
+              0.19,
+              0.1
+            ],
+            "specular": 0.0,
+            "exponent": 16.0
+          },
+          "box": {
+            "color": [
+              0.8,
+              0.8,
+              0.84
+            ],
+            "specular": 0.045,
+            "exponent": 20.0
+          },
+          "plastic": {
+            "color": [
+              0.85,
+              0.86,
+              0.88
+            ],
+            "ior": 1.49,
+            "absorption": [
+              0.1,
+              2.3,
+              3.0
+            ],
+            "diffuse_interface": 0.065,
+            "scattering": 12.0
+          },
+          "water": {
+            "ior": 1.333,
+            "absorption": [
+              0.18,
+              0.07,
+              0.035
+            ]
+          }
+        }
+      }
+    }
+  },
+  "changes": {
+    "back_color": {
+      "before": [
+        0.625,
+        0.72,
+        0.82
+      ],
+      "after": [
+        0.59,
+        0.72,
+        0.82
+      ]
+    },
+    "red_color": {
+      "before": [
+        0.693,
+        0.0704,
+        0.0825
+      ],
+      "after": [
+        0.68,
+        0.065,
+        0.0725
+      ]
+    }
+  },
+  "notes": [
+    "Three small raw previews only; no long render.",
+    "The cup-scattering candidate increased the selected cup color error, so only the modest wall adjustment was selected.",
+    "Region mean-color differences are fitting aids; photographs and geometry are not perfectly registered."
+  ]
+}

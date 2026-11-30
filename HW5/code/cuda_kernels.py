@@ -13,7 +13,7 @@ from numba import cuda, float32, float64, int32
 
 
 @lru_cache(maxsize=2)
-def build_kernels(precision="float32"):
+def _build_kernels(precision="float32"):
     if precision not in ("float32", "float64"):
         raise ValueError("CUDA precision must be float32 or float64")
     real = float32 if precision == "float32" else float64
@@ -193,11 +193,13 @@ def build_kernels(precision="float32"):
         return near
 
     @cuda.jit(device=True, inline=False)
-    def intersect(origin, direction, scene, use_bvh=True, limit=real(1e+30)):
+    def intersect(origin, direction, scene, use_bvh=True, limit=real(1e+30), skip_triangle=-1):
         limit = real(limit)
         closest, hit, hu, hv, tests = (limit, -1, real(0.0), real(0.0), 0)
         if not use_bvh:
             for index in range(len(scene.v0)):
+                if index == skip_triangle:
+                    continue
                 t, u, v = triangle_hit(origin, direction, scene.v0[index], scene.e1[index], scene.e2[index], closest)
                 tests += 1
                 if t > real(0.0) and (t < closest or hit < 0 or (t == closest and index < hit)):
@@ -217,6 +219,8 @@ def build_kernels(precision="float32"):
             if count > 0:
                 for slot in range(offset, offset + count):
                     index = scene.bvh_indices[slot]
+                    if index == skip_triangle:
+                        continue
                     t, u, v = triangle_hit(origin, direction, scene.v0[index], scene.e1[index], scene.e2[index], closest)
                     tests += 1
                     if t > real(0.0) and (t < closest or hit < 0 or (t == closest and index < hit)):
@@ -302,8 +306,13 @@ def build_kernels(precision="float32"):
         for slot in range(initial_size):
             media[slot] = initial_media[slot]
         size, remaining, tests, rays = (initial_size, distance, 0, 0)
+        previous_hit = -1
         for _ in range(64):
-            t, hit, _, _, count = intersect(origin, direction, scene, flags[0] != 0, remaining)
+            # A straight connection can cross a given planar triangle only once.
+            # At grazing angles, FP32 origin rounding can report that same face
+            # ahead again after an exit, repeatedly applying its eta^2 factor.
+            t, hit, _, _, count = intersect(origin, direction, scene, flags[0] != 0,
+                                            remaining, previous_hit)
             tests += count
             rays += 1
             segment = min(t, remaining)
@@ -340,6 +349,7 @@ def build_kernels(precision="float32"):
                 for channel in range(3):
                     trans[channel] *= (eta_i / eta_t) * (eta_i / eta_t)
             size = update_media(media, size, mid, entering, remove)
+            previous_hit = hit
             advance = t + EPSILON * real(4.0)
             origin = (origin[0] + direction[0] * advance, origin[1] + direction[1] * advance, origin[2] + direction[2] * advance)
             remaining -= advance
@@ -661,4 +671,56 @@ def build_kernels(precision="float32"):
         hits[i] = hit
         values[i, 0], values[i, 1], values[i, 2], values[i, 3] = t, u, v, tests
 
-    return render_pass, trace_rays, intersect_rays
+    @cuda.jit
+    def probe_pixel_block(scene, camera, flags, width, height, total_spp, first_group,
+                          max_depth, diffuse_limit, light_samples, seed, pixel_start,
+                          colors, counters):
+        """Replay aligned 64-pixel blocks in independent original 8-spp groups.
+
+        Keeping the original lane/sample grouping makes sparse probes comparable
+        to a full render, while the independent groups still occupy the GPU.
+        Every lane is recorded so the compiler retains the surrounding ray work.
+        """
+        lane = np.int64(cuda.threadIdx.x)
+        pixel = pixel_start + lane
+        if lane >= 64 or pixel >= width * height:
+            return
+        first = (first_group + np.int64(cuda.blockIdx.x)) * 8
+        last = min(first + 8, total_spp)
+        if first >= total_spp:
+            return
+        x, y = pixel % width, pixel // width
+        side = int(math.sqrt(real(total_spp)))
+        for sample in range(first, last):
+            state = sample_seed(pixel, sample, seed)
+            state, a = random_float(state)
+            state, b = random_float(state)
+            if flags[6]:
+                if side * side == total_spp:
+                    jx = (real(sample % side) + a) / real(side)
+                    jy = (real(sample // side) + b) / real(side)
+                else:
+                    jx, jy = a, (radical_inverse(sample) + b) % real(1.)
+            else:
+                jx, jy = real(.5), real(.5)
+            state, lu = random_float(state)
+            state, lv = random_float(state)
+            origin, direction = camera_ray(camera, real(width), real(height), real(x), real(y), jx, jy, lu, lv)
+            color, rays, tests = trace_path(origin, direction, scene, flags, max_depth,
+                                            diffuse_limit, light_samples, state)
+            for channel in range(3):
+                colors[sample, lane, channel] = float64(color[channel])
+            counters[sample, lane, 0] = rays
+            counters[sample, lane, 1] = tests
+
+    return render_pass, trace_rays, intersect_rays, probe_pixel_block
+
+
+def build_kernels(precision="float32"):
+    """The three production render / ray / intersection entry points."""
+    return _build_kernels(precision)[:3]
+
+
+def build_pixel_probe(precision="float32"):
+    """Diagnostic kernel; no full image or postprocessing is performed."""
+    return _build_kernels(precision)[3]

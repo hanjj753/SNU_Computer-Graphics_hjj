@@ -16,10 +16,10 @@
   },
   "exposure": 2.4,
   "materials": {
-    "back": {"color": [0.625, 0.72, 0.82], "specular": 0.035, "exponent": 32.0},
+    "back": {"color": [0.59, 0.72, 0.82], "specular": 0.035, "exponent": 32.0},
     "floor": {"color": [0.65, 0.73, 0.85], "specular": 0.01, "exponent": 32.0},
     "ceiling": {"color": [0.89, 1.0, 1.0], "specular": 0.38, "exponent": 1800.0},
-    "red": {"color": [0.693, 0.0704, 0.0825], "specular": 0.16, "exponent": 32.0},
+    "red": {"color": [0.68, 0.065, 0.0725], "specular": 0.16, "exponent": 32.0},
     "green": {"color": [0.057, 0.31, 0.15], "specular": 0.18, "exponent": 48.0},
     "mint": {"color": [0.20, 0.73, 0.43], "specular": 0.03, "exponent": 9.0},
     "ground": {"color": [0.30, 0.19, 0.10], "specular": 0.0, "exponent": 16.0},

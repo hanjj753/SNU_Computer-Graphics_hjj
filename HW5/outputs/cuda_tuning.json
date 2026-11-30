@@ -1,0 +1,362 @@
+{
+  "scope": "Short GPU launch-configuration comparison; unchanged kernels and optical settings",
+  "gpu": "NVIDIA GeForce RTX 4060",
+  "width": 640,
+  "height": 480,
+  "spp": 32,
+  "max_depth": 24,
+  "diffuse_bounces": 6,
+  "light_samples": 4,
+  "seed": 2026,
+  "pass_spp": 128,
+  "precision": "float32",
+  "accumulation_precision": "float64",
+  "jit_warmup_seconds": 16.192689399933442,
+  "kernel_resources": {
+    "registers_per_thread": [
+      136
+    ],
+    "local_memory_bytes_per_thread": [
+      1616
+    ]
+  },
+  "cases": [
+    {
+      "name": "current",
+      "threads_per_block": 64,
+      "tile_pixels": 16384,
+      "samples_per_launch": 8,
+      "runs": [
+        {
+          "render_seconds": 3.201390100060962,
+          "exact_same_image": true,
+          "same_ray_and_triangle_counts": true,
+          "max_abs_linear_difference": 0.0,
+          "linear_rmse": 0.0
+        },
+        {
+          "render_seconds": 3.0654433000599965,
+          "exact_same_image": true,
+          "same_ray_and_triangle_counts": true,
+          "max_abs_linear_difference": 0.0,
+          "linear_rmse": 0.0
+        },
+        {
+          "render_seconds": 3.0778636999893934,
+          "exact_same_image": true,
+          "same_ray_and_triangle_counts": true,
+          "max_abs_linear_difference": 0.0,
+          "linear_rmse": 0.0
+        }
+      ],
+      "median_seconds": 3.0778636999893934,
+      "speedup_over_current": 1.0
+    },
+    {
+      "name": "tile65536",
+      "threads_per_block": 64,
+      "tile_pixels": 65536,
+      "samples_per_launch": 8,
+      "runs": [
+        {
+          "render_seconds": 1.8716399000259116,
+          "exact_same_image": true,
+          "same_ray_and_triangle_counts": true,
+          "max_abs_linear_difference": 0.0,
+          "linear_rmse": 0.0
+        },
+        {
+          "render_seconds": 1.8679437999380752,
+          "exact_same_image": true,
+          "same_ray_and_triangle_counts": true,
+          "max_abs_linear_difference": 0.0,
+          "linear_rmse": 0.0
+        },
+        {
+          "render_seconds": 1.8596253000432625,
+          "exact_same_image": true,
+          "same_ray_and_triangle_counts": true,
+          "max_abs_linear_difference": 0.0,
+          "linear_rmse": 0.0
+        }
+      ],
+      "median_seconds": 1.8679437999380752,
+      "speedup_over_current": 1.64772821328534
+    },
+    {
+      "name": "block128",
+      "threads_per_block": 128,
+      "tile_pixels": 65536,
+      "samples_per_launch": 8,
+      "runs": [
+        {
+          "render_seconds": 1.953754200018011,
+          "exact_same_image": true,
+          "same_ray_and_triangle_counts": true,
+          "max_abs_linear_difference": 0.0,
+          "linear_rmse": 0.0
+        },
+        {
+          "render_seconds": 1.9359732000157237,
+          "exact_same_image": true,
+          "same_ray_and_triangle_counts": true,
+          "max_abs_linear_difference": 0.0,
+          "linear_rmse": 0.0
+        },
+        {
+          "render_seconds": 1.9241471000714228,
+          "exact_same_image": true,
+          "same_ray_and_triangle_counts": true,
+          "max_abs_linear_difference": 0.0,
+          "linear_rmse": 0.0
+        }
+      ],
+      "median_seconds": 1.9359732000157237,
+      "speedup_over_current": 1.5898276380914753
+    },
+    {
+      "name": "block256",
+      "threads_per_block": 256,
+      "tile_pixels": 65536,
+      "samples_per_launch": 8,
+      "runs": [
+        {
+          "render_seconds": 2.367166999960318,
+          "exact_same_image": true,
+          "same_ray_and_triangle_counts": true,
+          "max_abs_linear_difference": 0.0,
+          "linear_rmse": 0.0
+        },
+        {
+          "render_seconds": 2.3779634999809787,
+          "exact_same_image": true,
+          "same_ray_and_triangle_counts": true,
+          "max_abs_linear_difference": 0.0,
+          "linear_rmse": 0.0
+        },
+        {
+          "render_seconds": 2.3652631000149995,
+          "exact_same_image": true,
+          "same_ray_and_triangle_counts": true,
+          "max_abs_linear_difference": 0.0,
+          "linear_rmse": 0.0
+        }
+      ],
+      "median_seconds": 2.367166999960318,
+      "speedup_over_current": 1.300230908947695
+    },
+    {
+      "name": "tile131072",
+      "threads_per_block": 64,
+      "tile_pixels": 131072,
+      "samples_per_launch": 8,
+      "runs": [
+        {
+          "render_seconds": 1.7527774000773206,
+          "exact_same_image": true,
+          "same_ray_and_triangle_counts": true,
+          "max_abs_linear_difference": 0.0,
+          "linear_rmse": 0.0
+        },
+        {
+          "render_seconds": 1.7696173000149429,
+          "exact_same_image": true,
+          "same_ray_and_triangle_counts": true,
+          "max_abs_linear_difference": 0.0,
+          "linear_rmse": 0.0
+        },
+        {
+          "render_seconds": 1.7497356999665499,
+          "exact_same_image": true,
+          "same_ray_and_triangle_counts": true,
+          "max_abs_linear_difference": 0.0,
+          "linear_rmse": 0.0
+        }
+      ],
+      "median_seconds": 1.7527774000773206,
+      "speedup_over_current": 1.7559923466913818
+    },
+    {
+      "name": "batch32",
+      "threads_per_block": 64,
+      "tile_pixels": 65536,
+      "samples_per_launch": 32,
+      "runs": [
+        {
+          "render_seconds": 1.8024326000595465,
+          "exact_same_image": false,
+          "same_ray_and_triangle_counts": false,
+          "max_abs_linear_difference": 0.09874242485966533,
+          "linear_rmse": 0.00018792049982295733
+        },
+        {
+          "render_seconds": 1.7982926999684423,
+          "exact_same_image": false,
+          "same_ray_and_triangle_counts": false,
+          "max_abs_linear_difference": 0.09874242485966533,
+          "linear_rmse": 0.00018792049982295733
+        },
+        {
+          "render_seconds": 1.807965699932538,
+          "exact_same_image": false,
+          "same_ray_and_triangle_counts": false,
+          "max_abs_linear_difference": 0.09874242485966533,
+          "linear_rmse": 0.00018792049982295733
+        }
+      ],
+      "median_seconds": 1.8024326000595465,
+      "speedup_over_current": 1.7076165288442469
+    }
+  ],
+  "timing": "render_seconds excludes JIT, upload/download, PNG and progress copies",
+  "scene_config": {
+    "camera": {
+      "eye": [
+        1.4376,
+        1.4747,
+        5.0614
+      ],
+      "target": [
+        1.3705,
+        1.7685,
+        -1.5
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "fov": 52.6253,
+      "focus_distance": 6.9,
+      "aperture": 0.0
+    },
+    "light": {
+      "center": [
+        1.45,
+        3.002,
+        -1.5
+      ],
+      "width": 0.6,
+      "depth": 0.6,
+      "radiance": [
+        79.17,
+        89.72,
+        105.56
+      ],
+      "directional_power": 1.45
+    },
+    "exposure": 2.4,
+    "materials": {
+      "back": {
+        "color": [
+          0.625,
+          0.72,
+          0.82
+        ],
+        "specular": 0.035,
+        "exponent": 32.0
+      },
+      "floor": {
+        "color": [
+          0.65,
+          0.73,
+          0.85
+        ],
+        "specular": 0.01,
+        "exponent": 32.0
+      },
+      "ceiling": {
+        "color": [
+          0.89,
+          1.0,
+          1.0
+        ],
+        "specular": 0.38,
+        "exponent": 1800.0
+      },
+      "red": {
+        "color": [
+          0.693,
+          0.0704,
+          0.0825
+        ],
+        "specular": 0.16,
+        "exponent": 32.0
+      },
+      "green": {
+        "color": [
+          0.057,
+          0.31,
+          0.15
+        ],
+        "specular": 0.18,
+        "exponent": 48.0
+      },
+      "mint": {
+        "color": [
+          0.2,
+          0.73,
+          0.43
+        ],
+        "specular": 0.03,
+        "exponent": 9.0
+      },
+      "ground": {
+        "color": [
+          0.3,
+          0.19,
+          0.1
+        ],
+        "specular": 0.0,
+        "exponent": 16.0
+      },
+      "box": {
+        "color": [
+          0.8,
+          0.8,
+          0.84
+        ],
+        "specular": 0.045,
+        "exponent": 20.0
+      },
+      "plastic": {
+        "color": [
+          0.85,
+          0.86,
+          0.88
+        ],
+        "ior": 1.49,
+        "absorption": [
+          0.1,
+          2.3,
+          3.0
+        ],
+        "diffuse_interface": 0.08,
+        "scattering": 14.0
+      },
+      "water": {
+        "ior": 1.333,
+        "absorption": [
+          0.18,
+          0.07,
+          0.035
+        ]
+      }
+    }
+  },
+  "long_render_executed": false,
+  "recommended_launch": {
+    "threads_per_block": 64,
+    "tile_pixels": 131072,
+    "samples_per_launch": 8
+  },
+  "recommended_short_measured_speedup": 1.7559923466913818,
+  "recommendation_scope": "Measured on current scene, RTX 4060, 640x480 at 32 spp. No high-spp optimized full render has been run.",
+  "defaults_changed": false,
+  "excluded_configs": [
+    {
+      "name": "batch32",
+      "reason": "Image or ray/triangle counts differed from the baseline"
+    }
+  ]
+}

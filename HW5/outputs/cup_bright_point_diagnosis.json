@@ -1,0 +1,274 @@
+{
+  "pixel_xy": [
+    282,
+    370
+  ],
+  "saved_linear_rgb": [
+    5302.9521484375,
+    5003.76513671875,
+    5553.94140625
+  ],
+  "replayed_linear_rgb": [
+    5302.952370045675,
+    5003.764923743245,
+    5553.941277194531
+  ],
+  "reproduced_saved_point": true,
+  "method": "Parallel original 8-sample groups across the original aligned 64-pixel block, original CUDA device functions; per-sample radiance captured.",
+  "full_frame_render_executed": false,
+  "top_samples": [
+    {
+      "sample_zero_based": 11442,
+      "gpu_fp32_rgb": [
+        86878416.0,
+        81976760.0,
+        90989120.0
+      ],
+      "fraction_of_total_luminance": 0.999939067470641,
+      "gpu_rays": 127,
+      "gpu_triangle_tests": 2661,
+      "origin": [
+        1.437600016593933,
+        1.4746999740600586,
+        5.061399936676025
+      ],
+      "direction": [
+        -0.0845550000667572,
+        -0.2159743309020996,
+        -0.9727309942245483
+      ],
+      "rng_state": 1544361488,
+      "cpu_fp64_same_ray_rgb": [
+        0.6815256851930688,
+        0.5702852140055641,
+        0.6186711050774285
+      ],
+      "cpu_rays": 94,
+      "cpu_triangle_tests": 2286,
+      "cpu_fp64_quantized_scene_same_ray_rgb": [
+        0.6815259339333164,
+        0.5702855684245519,
+        0.6186715040164336
+      ],
+      "quantized_cpu_rays": 94,
+      "quantized_cpu_triangle_tests": 2286
+    },
+    {
+      "sample_zero_based": 12195,
+      "gpu_fp32_rgb": [
+        76.9849624633789,
+        79.08333587646484,
+        90.18321990966797
+      ],
+      "fraction_of_total_luminance": 9.493752288735931e-07,
+      "gpu_rays": 39,
+      "gpu_triangle_tests": 1399,
+      "origin": [
+        1.437600016593933,
+        1.4746999740600586,
+        5.061399936676025
+      ],
+      "direction": [
+        -0.08478490263223648,
+        -0.2160624861717224,
+        -0.9726913571357727
+      ],
+      "rng_state": 4038813116,
+      "cpu_fp64_same_ray_rgb": [
+        76.98495235662365,
+        79.08330482711486,
+        90.18317798665657
+      ],
+      "cpu_rays": 39,
+      "cpu_triangle_tests": 1399,
+      "cpu_fp64_quantized_scene_same_ray_rgb": [
+        76.98495018055847,
+        79.08330242780637,
+        90.18317040623259
+      ],
+      "quantized_cpu_rays": 39,
+      "quantized_cpu_triangle_tests": 1399
+    },
+    {
+      "sample_zero_based": 13001,
+      "gpu_fp32_rgb": [
+        56.465049743652344,
+        70.3125228881836,
+        95.65796661376953
+      ],
+      "fraction_of_total_luminance": 8.269947582972137e-07,
+      "gpu_rays": 6,
+      "gpu_triangle_tests": 132,
+      "origin": [
+        1.437600016593933,
+        1.4746999740600586,
+        5.061399936676025
+      ],
+      "direction": [
+        -0.0842023566365242,
+        -0.2161599099636078,
+        -0.9727203249931335
+      ],
+      "rng_state": 2366928523,
+      "cpu_fp64_same_ray_rgb": [
+        56.465060591294886,
+        70.31250537296447,
+        95.65796285721885
+      ],
+      "cpu_rays": 6,
+      "cpu_triangle_tests": 132,
+      "cpu_fp64_quantized_scene_same_ray_rgb": [
+        56.46505726296265,
+        70.31250972747036,
+        95.65796604029623
+      ],
+      "quantized_cpu_rays": 6,
+      "quantized_cpu_triangle_tests": 132
+    },
+    {
+      "sample_zero_based": 8993,
+      "gpu_fp32_rgb": [
+        53.07851028442383,
+        65.32225036621094,
+        88.53668975830078
+      ],
+      "fraction_of_total_luminance": 7.695917361211042e-07,
+      "gpu_rays": 7,
+      "gpu_triangle_tests": 164,
+      "origin": [
+        1.437600016593933,
+        1.4746999740600586,
+        5.061399936676025
+      ],
+      "direction": [
+        -0.08483295142650604,
+        -0.2156980186700821,
+        -0.9727680683135986
+      ],
+      "rng_state": 1253992224,
+      "cpu_fp64_same_ray_rgb": [
+        53.078522665400165,
+        65.32215875445627,
+        88.53650929008711
+      ],
+      "cpu_rays": 7,
+      "cpu_triangle_tests": 164,
+      "cpu_fp64_quantized_scene_same_ray_rgb": [
+        53.07851727359477,
+        65.32213403939072,
+        88.5364620227713
+      ],
+      "quantized_cpu_rays": 7,
+      "quantized_cpu_triangle_tests": 164
+    }
+  ],
+  "diagnosis_wall_seconds": 35.10714870004449,
+  "resolution_estimate": {
+    "from": [
+      640,
+      480
+    ],
+    "to": [
+      2560,
+      1920
+    ],
+    "spp": 16384,
+    "pixel_multiplier": 16,
+    "estimated_render_seconds": 14836.313521590084,
+    "assumption": "Same average throughput, scene and optical settings; not rendered"
+  },
+  "direct_trace_same_rays": {
+    "float32": {
+      "colors": [
+        [
+          86878416.0,
+          81976760.0,
+          90989120.0
+        ],
+        [
+          76.9849624633789,
+          79.08333587646484,
+          90.18321990966797
+        ],
+        [
+          56.465049743652344,
+          70.3125228881836,
+          95.65796661376953
+        ],
+        [
+          53.07851028442383,
+          65.32225036621094,
+          88.53668975830078
+        ]
+      ],
+      "rays_and_tests": [
+        [
+          127,
+          2661
+        ],
+        [
+          39,
+          1399
+        ],
+        [
+          6,
+          132
+        ],
+        [
+          7,
+          164
+        ]
+      ]
+    },
+    "float64": {
+      "colors": [
+        [
+          0.6815256851930682,
+          0.570285214005562,
+          0.6186711050774256
+        ],
+        [
+          76.98495235662365,
+          79.08330482711487,
+          90.1831779866566
+        ],
+        [
+          56.46506059129487,
+          70.31250537296444,
+          95.65796285721883
+        ],
+        [
+          53.078522665400165,
+          65.32215875445627,
+          88.53650929008711
+        ]
+      ],
+      "rays_and_tests": [
+        [
+          94,
+          2286
+        ],
+        [
+          39,
+          1399
+        ],
+        [
+          6,
+          132
+        ],
+        [
+          7,
+          164
+        ]
+      ]
+    }
+  },
+  "hot_sample_fraction_of_pixel_luminance": 0.999939067470641,
+  "findings": [
+    "The saved bright pixel was reproduced using the original FP32 trace function and original 8-sample grouping.",
+    "Zero-based sample 11442 contributes 99.9939067% of the pixel luminance, with an approximately 9.1e7 maximum RGB component.",
+    "The same captured initial ray/RNG state gives the extreme result in GPU FP32, but ordinary radiance near 0.6 in both GPU FP64 and CPU FP64.",
+    "CPU FP64 remains ordinary with GPU-quantized geometry as well. This strongly suggests a precision-sensitive numerical path issue.",
+    "The exact intersection, medium transition or weighting operation where the paths diverge has not been isolated; no production renderer changes or clamping were applied."
+  ]
+}

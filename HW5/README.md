@@ -46,7 +46,7 @@ GPU 경로도 텍스처, 면 광원·그림자, MIS, 광택, 재귀 반사·굴�
 
 새 프로세스의 첫 GPU 실행에는 CUDA JIT 시간이 추가된다. `warmup_seconds`, 장면 전송 시간, 커널 실행 시간은 JSON에 나눠 기록한다. NumPy 2.5가 제거한 `row_stack` 별칭을 참조하는 numba-cuda 0.30.4의 초기화에는 일시적인 호환 처리를 적용하고 즉시 복원한다. 기존 CPU 소스와 NumPy/Numba 버전은 유지했다.
 
-RTX 4060에서 작은 프레임·독립 광학 장면으로 CPU/GPU 대조를 검증했다. 검증 기록은 `outputs/cuda_validation.json`, 테스트는 `tests/test_cuda_backend.py`다. 성능은 아래의 짧은 반복 측정과 640×480·4096 spp 전체 렌더 실측에 기록했다.
+RTX 4060에서 작은 프레임·독립 광학 장면으로 CPU/GPU 대조를 검증했다. 검증 기록은 `outputs/cuda_validation.json`, 테스트는 `tests/test_cuda_backend.py`다. 성능은 아래의 짧은 반복 측정과 640×480·4096/16384 spp 전체 렌더 실측에 기록했다.
 
 ## CPU / GPU 짧은 속도 비교
 
@@ -83,6 +83,71 @@ python tools/benchmark_devices.py
 - `outputs/pvc_ss4096_cpu_cuda_details.png`: 컵·천장·고립된 밝은 점의 CPU / GPU / 절댓값 차이×16 확대.
 - `outputs/pvc_ss4096_cpu_cuda_comparison.json`: 시간·해시·영역별 PNG 오차·이전 예상값과의 비교.
 
+## GPU 타일 설정 최적화
+
+RTX 4060에서 현재 장면을 640×480, 32 spp, 깊이 24, 난반사 6회로 짧게 비교했다. 블록은 64스레드, 내부 샘플 배치는 8 spp, 진행 간격은 128 spp로 고정했다. 아래는 JIT·전송·저장을 제외한 3회 실행 중앙값이다. 실행 순서를 뒤집은 반복도 포함했다.
+
+| 한 번에 처리하는 픽셀 수 | 렌더링 시간 | 기존 대비 속도 |
+| --- | ---: | ---: |
+| 16,384 (기본값) | 3.078초 | 1.00배 |
+| 65,536 | 1.868초 | 1.65배 |
+| 131,072 | 1.753초 | 1.76배 |
+
+이 세 설정은 선형 RGB 배열, 광선 수, 삼각형 검사 수가 완전히 같았다. 현재 장면의 고샘플 실행에는 기존 옵션 `--cuda-tile-pixels 131072`를 사용할 수 있다. 기본 타일 크기와 광학 코드는 유지했다. 다음 명령으로 같은 설정의 고샘플 렌더링을 실행할 수 있으며, 실제 16384 spp 실행 결과는 다음 절에 기록했다.
+
+```powershell
+python main.py render --device cuda --width 640 --height 480 --spp 16384 --max-depth 24 --diffuse-bounces 6 --cuda-tile-pixels 131072 --pass-spp 128 --output outputs/cornell_cuda_16384.png
+```
+
+원시 결과는 `outputs/cuda_tuning.json`에 기록했다. 테스트한 더 큰 샘플 배치(32 spp)는 이미지·검사 수가 달라져 추천 설정에서 제외했으며 내부 배치는 기존 8 spp를 유지한다. 위 속도 배율은 32 spp의 실측이다. 아래에 640×480·16384 spp의 실제 시간을 기록했으며, 원본 해상도에서의 속도 배율은 해당 해상도에서 추가 실측이 필요하다.
+
+같은 샘플러에서 Monte Carlo 노이즈의 전형적인 오차는 대략 `1/sqrt(spp)`에 비례한다. 4096→8192 spp는 오차 약 71%, 4096→16384 spp는 약 50%를 기대한다([PBRT: Monte Carlo Basics](https://pbr-book.org/4ed/Monte_Carlo_Integration/Monte_Carlo_Basics)). 현재 카메라와 일부 광원 샘플에는 층화가 있지만, 다중 반사·굴절·산란의 난수는 xorshift를 사용한다. 후처리 없이 같은 샘플 수에서 노이즈 감소를 노리는 다음 구현 후보는 경로의 여러 난수 차원을 고르게 배치하는 [scrambled Sobol 샘플링](https://pbr-book.org/4ed/Sampling_and_Reconstruction/Sobol_Samplers)과 분산에 따라 픽셀별 광선 수를 조절하는 adaptive sampling이다. 이 두 기능은 아직 구현하지 않았다.
+
+## GPU 4096 / 16384 spp 실측 비교
+
+타일 크기 **131072**, 해상도 **640×480**, **16384 spp**로 실제 렌더링했다. 기존 GPU 4096 spp와 같은 장면·카메라·노출·광학 옵션(깊이 24, 난반사 6회, 광원 샘플 4개, seed 2026)을 사용했으며 두 결과 모두 denoising 없이 비교했다. GPU 경로는 FP32, 누적은 FP64, 블록은 64스레드, 내부 샘플 배치는 8 spp, 체크포인트 간격은 128 spp다.
+
+| GPU 결과 | 타일 크기 | 순수 렌더링 시간 | 전체 Python 프로세스 시간 |
+| --- | ---: | ---: | ---: |
+| 기존 4096 spp | 16384 | 386.941초 / 6분 27초 | 409.328초 / 6분 49초 |
+| 이번 16384 spp | 131072 | **927.270초 / 15분 27초** | **957.627초 / 15분 58초** |
+
+전체 프로세스 시간에는 import·장면/BVH 구축·CUDA 초기화/JIT·진행 PNG·최종 PNG/NPY/JSON 저장이 포함된다. 이번 CUDA 커널 워밍업은 15.773초였다. 샘플 수는 4배, 렌더링 시간은 2.396배였으며 샘플 수로 환산한 처리량은 기존 기록 대비 1.669배다. 이 처리량 비율은 서로 다른 spp의 두 실행에서 얻은 값이다. 앞선 짧은 벤치마크로 추정한 881.418초보다 실제 순수 렌더링은 약 5.2% 더 걸렸다.
+
+전체 화면과 컵·벽·천장 확대에서 입자 노이즈가 줄고 수면 경계와 반사 하이라이트가 유지됐다. 평탄한 천장 패치의 저주파 기울기를 뺀 선형 휘도 RMS 지표는 이전의 약 50.2%였다. 이 값은 단일 이미지의 공간 변동 지표이며 실제 샘플 분산이나 정답 영상에 대한 오차는 아니다. 영역의 조명 변화와 극단적으로 밝은 샘플의 영향이 남는다. 16384 spp 영상의 컵 하단 (282, 370)에는 고립된 밝은 점 하나가 관찰돼 원본과 확대 이미지에 그대로 보존했다.
+
+- `outputs/cornell_pvc_reflection_cuda_ss16384.png`, `.json`, `.npy`: 필터를 적용하지 않은 16384 spp 원본·실행 기록·선형 RGB.
+- `outputs/pvc_cuda_4096_vs_16384.png`: 왼쪽 기존 GPU 4096 spp / 오른쪽 GPU 16384 spp의 전체 화면 비교.
+- `outputs/pvc_cuda_4096_vs_16384_details.png`: 같은 순서의 컵·벽·천장 확대. nearest-neighbor로 확대했다.
+- `outputs/pvc_cuda_4096_vs_16384.json`: 시간·해시·조건 일치·영역별 공간 변동 지표. 기존 4096 spp PNG/JSON/NPY의 해시 보존도 확인했다.
+- `outputs/photo_vs_cuda_ss16384.png`: 왼쪽 실제 사진 / 오른쪽 필터 없는 GPU 16384 spp 비교. 실제 사진 4128×3096을 표시용으로 640×480에 축소하고 렌더링과 같은 크기로 배치했다.
+
+컵 하단 밝은 점의 최초 진단은 `outputs/cup_bright_point_diagnosis.json`에 기록했다. 픽셀 (282, 370)의 0-based 샘플 11442 하나가 휘도의 약 99.994%를 차지했으며 GPU FP32에서 최대 채널 약 9.1×10^7이 재현됐다. 같은 초기 광선과 RNG state로 GPU FP64 및 CPU FP64에서는 약 0.6 수준이었다. 이후 아래와 같이 원인을 좁혀 수정했다.
+
+## FP32 컵 하단 밝은 점 수정과 짧은 검증
+
+컵 내부 산란점에서 광원으로 이어지는 직선 shadow connection이 거의 평행한 삼각형 8000을 다시 맞혔다. FP32 반올림으로 같은 면을 이미 빠져나온 뒤에도 32회 다시 교차했고, 매번 유전체 출구의 `eta^2` 보정을 중복 적용해 투과율이 약 3.2×10^9까지 증폭됐다. GPU의 직선 그림자 연결에만 직전 삼각형 제외를 적용했다. 직선은 같은 평면 삼각형을 두 번 통과하지 않으므로 반사·굴절 경로의 계산이나 광원 연결 방향을 바꾸지 않고 재교차를 막는다. FP32 경로 계산과 FP64 누적은 유지했다.
+
+전체 영상을 다시 렌더링하는 대신 문제 픽셀을 원래의 16384 spp로 재현했다. 같은 64픽셀 실행 문맥과 8 spp 묶음을 병렬 재현하는 진단 커널을 사용하며 전체 프레임은 만들지 않는다. 문제 샘플은 `[86878416,81976760,90989120]`에서 `[0.681526,0.570288,0.618674]`로 줄어 CPU FP64 기준과 일치했다. 픽셀 평균은 `[5302.95,5003.77,5553.94]`에서 `[0.314649,0.300545,0.406094]`, 표시 RGB는 `[255,255,255]`에서 `[175,173,186]`으로 정상화됐다. 실제 밝은 반사 샘플(최대 약 95.66)은 유지했다. radiance clipping이나 denoising을 적용하지 않았다.
+
+같은 원래 장면·640×480·32 spp·타일 131072에서 전후를 각각 3회 교대 측정한 중앙값은 **1.850초 → 1.863초**였다. 차이는 약 **0.68%**로 측정 변동 수준이다. JIT·전송·저장 시간은 제외했다. 전체 테스트 32개가 통과했으며 문제 광선과 실제 하이라이트, sparse replay와 전체 프레임의 샘플 일치를 회귀 검사에 추가했다. 검증 기록은 `outputs/fp32_firefly_fix_validation.json`, 픽셀 재현 결과는 `outputs/cuda_pixel_replay_fixed.json`이다.
+
+기본 재질이 바뀌어도 과거 렌더의 장면과 옵션으로 해당 픽셀만 다시 확인할 수 있다.
+
+```powershell
+python tools/replay_cuda_pixel.py --reference outputs/cornell_pvc_reflection_cuda_ss16384.json --x 282 --y 370 --output outputs/cuda_pixel_replay_fixed.json
+```
+
+기존 16384 spp PNG/NPY는 수정 전의 전체 렌더 기록으로 보존했다. 위 검증은 수정된 픽셀의 재현이며, 수정 후의 고샘플 전체 영상은 아직 생성하지 않았다.
+
+## 사진에 맞춘 소폭 색상 보정
+
+수정된 FP32 경로로 320×240·256 spp 원본 미리보기 세 가지를 비교한 뒤, 뒤벽과 붉은 벽의 색만 소폭 조정했다. 뒤벽의 선형 반사색은 `[0.625,0.72,0.82]`→`[0.59,0.72,0.82]`, 붉은 벽은 `[0.693,0.0704,0.0825]`→`[0.68,0.065,0.0725]`다. 같은 영역의 평균 RGB 색상 RMSE는 뒤벽 **3.72→2.00**, 붉은 벽 **5.16→2.10**이었다. 이 지표는 정합이 완벽하지 않은 사진의 색상 비교용이며 전체 화질 점수가 아니다. 컵의 산란·표면 혼합을 낮춘 후보는 선택 영역의 색상 차이가 커져 채택하지 않았다. 최종 값은 `scene.json`에 반영했다.
+
+- `outputs/photo_refinement_comparison.png`: 사진 / 색상 보정 전 / 보정 후, 320×240 표시. 두 렌더는 같은 256 spp·seed이며 denoising 없이 비교했다.
+- `outputs/photo_refinement_before.png`, `photo_refinement_after.png`와 같은 이름의 JSON: 두 미리보기 원본과 장면/실행 설정.
+- `outputs/photo_refinement_metrics.json`: 후보별 영역 색상 비교와 최종 선택 기록.
+
 ## 생성한 결과
 
 - `outputs/cornell_pvc_reflection.png`, `cornell_pvc_reflection_denoised.png`: 천장 PVC의 반사까지 보정한 현재 장면. 640×480, 256 spp 원본과 2단계·강도 0.8의 필터 사본이다.
@@ -109,7 +174,7 @@ python tools/benchmark_devices.py
 
 128×96, 4 spp, 3회 교대 실행의 중앙값과 두 선형 RGB 영상의 차이는 `outputs/benchmark/timings.json`을 참조한다. JIT·구축·저장 시간을 제외한 값과 BVH 구축 비용을 구분한다. 검증 결과는 `outputs/verification.json`, 항목별 요구사항 대조는 `REQUIREMENTS.md`에 기록한다.
 
-현재 기본 설정은 `scene.json`이며 `python main.py`에도 바로 적용된다. 최신 결과는 `cornell_pvc_reflection*`이며 `cornell_material_match*`는 천장 반사 보강 전 기록이다. 기존 보고서·제출 ZIP과 나머지 출력도 앞선 설정으로 생성한 기록이다. 현재 결과를 다시 만들려면 다음을 실행한다.
+현재 기본 설정은 `scene.json`이며 `python main.py`에도 바로 적용된다. 최신 색상 미리보기는 `photo_refinement_*`다. `cornell_pvc_reflection*`는 이번 FP32 재교차 수정과 소폭 색상 보정 전의 기록이고, `cornell_material_match*`는 천장 반사 보강 전 기록이다. 기존 보고서·제출 ZIP과 나머지 출력도 앞선 설정으로 생성한 기록이다. 현재 장면의 전체 결과를 새로 만들려면 다음을 실행한다.
 
 ```powershell
 python main.py render --width 640 --height 480 --spp 256 --max-depth 24 --diffuse-bounces 6 --output outputs/cornell_pvc_reflection.png
@@ -248,6 +313,7 @@ python -m unittest discover -s tests -v
 - `code/tracer.py`, `sampling.py`: 카메라, 광학, BSDF, 광원, 경로 적분과 CPU 병렬화
 - `code/cuda_kernels.py`: CUDA용 교차·광학·부피 산란·경로 적분과 픽셀 커널
 - `code/cuda_backend.py`: GPU 선택, 배열 전송, 타일·샘플 배치, 정밀도와 실행 시간 관리
+- `tools/replay_cuda_pixel.py`: 저장된 장면 설정으로 특정 GPU 픽셀만 원래 샘플 수로 재현
 - `code/volume.py`: 균질 플라스틱의 산란 거리·등방성 위상함수 및 얇은 셸 광학 길이 근사
 - `code/cup_geometry.py`, `water_surface.py`: 실제 경계 메시 생성
 - `code/denoise.py`: albedo로 나눈 조명을 normal/depth/material guide와 샘플 분산으로 여과하는 à trous 필터
