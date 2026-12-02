@@ -122,8 +122,8 @@ def benchmark(scene, config, scene_stats, options, output_dir, exposure, repeats
     for name in variants:
         save_render(output_dir / f"{name}.png", images[name], runs[name][-1], exposure, save_linear)
     # Amplified display-space error is diagnostic, never substituted for a render.
-    error = np.abs(np.asarray(display_image(images["bvh"], exposure), dtype=float) -
-                   np.asarray(display_image(images["brute_force"], exposure), dtype=float))
+    error = np.abs(np.asarray(display_image(images["bvh"], exposure, **config.get('display', {})), dtype=float) -
+                   np.asarray(display_image(images["brute_force"], exposure, **config.get('display', {})), dtype=float))
     Image.fromarray(np.uint8(np.clip(error * 16, 0, 255))).save(output_dir / "difference_x16.png")
     chart = Image.new("RGB", (760, 245), "#16191e")
     draw = ImageDraw.Draw(chart)

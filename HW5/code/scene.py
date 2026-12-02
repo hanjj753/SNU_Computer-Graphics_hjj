@@ -23,7 +23,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # materials: albedo RGB, coating Ks, Phong exponent, type, IOR,
 #            absorption RGB, texture ID, emitted radiance RGB, diffuse interface mix,
-#            homogeneous scattering coefficient, nominal shell thickness.
+#            homogeneous scattering coefficient, nominal shell thickness,
+#            isotropic GGX dielectric alpha (0 retains smooth interfaces).
 OPAQUE, DIELECTRIC, EMITTER = 0, 1, 2
 
 
@@ -92,7 +93,7 @@ def load_obj(path):
             for (name, mat), (p, n) in groups.items()]
 
 
-def _box_faces(mesh):
+def _box_faces(mesh, logo_bulge=0.0):
     """Rebuild the six beveled faces, preserving HW4's affine texture mapping."""
     a = math.radians(30)
     short = np.array([math.cos(a), 0.0, -math.sin(a)])
@@ -157,6 +158,14 @@ def _box_faces(mesh):
                         height = 0.008 * math.sin(math.pi * x) ** 2 * math.sin(math.pi * y) ** 2
                         dhdu = 0.008 * math.pi * math.sin(2 * math.pi * x) * math.sin(math.pi * y) ** 2 / (1 - 2 * eu)
                         dhdv = 0.008 * math.pi * math.sin(2 * math.pi * y) * math.sin(math.pi * x) ** 2 / (1 - 2 * ev)
+                        # A shallow bow of the cardboard under the upper logo.
+                        # Compact sin^2 support keeps displacement and slopes
+                        # zero at its boundary and the bevel/UV seams intact.
+                        if logo_bulge and 0.60 < u < 0.98:
+                            t = (u - 0.60) / 0.38
+                            height += logo_bulge * math.sin(math.pi*t)**2 * math.sin(math.pi*y)**2
+                            dhdu += logo_bulge * math.pi / 0.38 * math.sin(2*math.pi*t) * math.sin(math.pi*y)**2
+                            dhdv += logo_bulge * math.sin(math.pi*t)**2 * math.pi * math.sin(2*math.pi*y) / (1-2*ev)
                         p += normal * height
                         n = np.cross(du + normal * dhdu, dv + normal * dhdv)
                         if n @ normal < 0:
@@ -214,6 +223,29 @@ def validate_config(config):
     if not math.isfinite(camera.get("focus_distance", 1)) or camera.get("focus_distance", 1) <= 0:
         raise ValueError("camera.focus_distance must be positive and finite")
     vector(light["center"], "light.center")
+    display = config.get('display', {})
+    if set(display) - {'contrast', 'pivot'}:
+        raise ValueError('Unknown display setting')
+    if not math.isfinite(display.get('contrast', 1.0)) or display.get('contrast', 1.0) <= 0:
+        raise ValueError('display.contrast must be positive and finite')
+    if not math.isfinite(display.get('pivot', .4)) or not 0 < display.get('pivot', .4) < 1:
+        raise ValueError('display.pivot must be inside (0,1)')
+    geometry = config.get('geometry', {})
+    if set(geometry) - {'water_contact', 'box_logo_bulge', 'meniscus_height', 'meniscus_width', 'meniscus_profile'}:
+        raise ValueError('Unknown geometry setting')
+    if not isinstance(geometry.get('water_contact', False), bool):
+        raise ValueError('geometry.water_contact must be boolean')
+    bulge = geometry.get('box_logo_bulge', 0.0)
+    if not math.isfinite(bulge) or not 0 <= bulge <= .05:
+        raise ValueError('geometry.box_logo_bulge must be inside [0,0.05]')
+    if not math.isfinite(geometry.get('meniscus_height', .004)) or not -.025 <= geometry.get('meniscus_height', .004) <= .025:
+        raise ValueError('geometry.meniscus_height must be inside [-0.025,0.025]')
+    if not math.isfinite(geometry.get('meniscus_width', .012)) or not .001 <= geometry.get('meniscus_width', .012) <= .08:
+        raise ValueError('geometry.meniscus_width must be inside [0.001,0.08]')
+    if geometry.get('meniscus_profile', 'ellipse') not in ('ellipse','circle'):
+        raise ValueError('geometry.meniscus_profile must be ellipse or circle')
+    if geometry.get('meniscus_profile') == 'circle' and abs(geometry.get('meniscus_height',.004)) >= geometry.get('meniscus_width',.012):
+        raise ValueError('Circular meniscus requires abs(height) < width')
     vector(light["radiance"], "light.radiance", nonnegative=True)
     if not math.isfinite(light.get("directional_power", 0)) or light.get("directional_power", 0) < 0:
         raise ValueError("light.directional_power must be finite and nonnegative")
@@ -234,6 +266,10 @@ def validate_config(config):
             raise ValueError(f"{name}.exponent must be finite and nonnegative")
         if not math.isfinite(material.get("scattering", 0)) or material.get("scattering", 0) < 0:
             raise ValueError(f"{name}.scattering must be finite and nonnegative")
+        if not math.isfinite(material.get('roughness', 0)) or not 0 <= material.get('roughness', 0) <= 1:
+            raise ValueError(f'{name}.roughness must be inside [0,1]')
+        if not math.isfinite(material.get('lower_tint', 1)) or not 0 <= material.get('lower_tint', 1) <= 1:
+            raise ValueError(f'{name}.lower_tint must be inside [0,1]')
 
 
 def load_scene(config_path=None, *, config=None):
@@ -256,20 +292,40 @@ def load_scene(config_path=None, *, config=None):
 
     def material(name, kind=OPAQUE, texture=None):
         nonlocal texture_offset
-        settings = config_mats[name if not name.startswith("box_") else "box"]
-        data = np.zeros(17, dtype=np.float64)
+        if name.startswith("box_"):
+            settings = dict(config_mats["box"])
+            if name == "box_top":
+                settings.update(specular=0.04, exponent=24.0)
+            elif name == "box_bottom":
+                settings["specular"] = 0.0
+            settings.update(config_mats.get(name, {}))
+        else:
+            settings = config_mats[name]
+        data = np.zeros(18, dtype=np.float64)
         data[:3] = settings.get("color", [1, 1, 1])
         data[3:7] = settings.get("specular", 0), settings.get("exponent", 24), kind, settings.get("ior", 1.0)
         data[7:10] = settings.get("absorption", [0, 0, 0])
         data[14] = settings.get("diffuse_interface", 0.0)
         data[15] = settings.get("scattering", 0.0)
+        data[17] = settings.get('roughness', 0.0)
         data[10] = -1
+        pixels = None
         if texture is not None:
             path = ROOT / "assets" / "textures" / texture
             with Image.open(path) as image:
                 image = image.convert("RGB")
                 image.thumbnail((2048, 2048), Image.Resampling.LANCZOS)
                 pixels = srgb_to_linear(np.asarray(image, dtype=np.float32) / 255.0)
+        elif name == 'mint' and settings.get('lower_tint', 1.0) != 1.0:
+            # A smooth linear-albedo tint of the lower foam, leaving its top
+            # unchanged. Uses the same real UV texture lookup on CPU/CUDA;
+            # no light-path weights or display pixels are modified.
+            v = np.linspace(1.,0.,64)
+            t = np.clip(v/.72,0.,1.)
+            blend = t*t*(3-2*t)
+            shade = settings['lower_tint']+(1-settings['lower_tint'])*blend
+            pixels = np.broadcast_to(shade[:,None,None],(64,2,3)).astype(np.float32).copy()
+        if pixels is not None:
             height, width = pixels.shape[:2]
             data[10] = len(texture_info)
             texture_info.append([texture_offset, width, height])
@@ -284,10 +340,6 @@ def load_scene(config_path=None, *, config=None):
     ids["water"] = material("water", DIELECTRIC)
     for face in ("front", "back", "right", "left", "top", "bottom"):
         ids["box_" + face] = material("box_" + face, texture=face + (".jpg" if face == "front" else ".png"))
-        if face == "top":
-            materials[-1][3:5] = [0.04, 24.0]
-        elif face == "bottom":
-            materials[-1][3] = 0.0
 
     def add(name, p, n, mat_id, uv=None):
         p, n = np.asarray(p).reshape(-1, 3, 3), np.asarray(n).reshape(-1, 3, 3)
@@ -306,14 +358,18 @@ def load_scene(config_path=None, *, config=None):
         .5 * (cup.inner_profile[0][0] + cup.inner_profile[1][0]))
     for mesh in source:
         if mesh.name == "Pie_Cube":
-            for face, (p, n, uv) in _box_faces(mesh).items():
+            for face, (p, n, uv) in _box_faces(mesh, config.get('geometry', {}).get('box_logo_bulge', 0.0)).items():
                 add("box_" + face, p, n, ids["box_" + face], uv)
         elif mesh.material == "Cup":
             p = np.asarray(cup.positions).reshape(-1, 3)
             p[:, 1] += 0.0001  # Avoid coincident plastic/floor boundaries.
             add("plastic_cup", p, cup.normals, ids["plastic"])
         elif mesh.material == "Water":
-            p, n = build_water_volume(mesh.positions.reshape(-1).tolist(), cup)
+            p, n = build_water_volume(mesh.positions.reshape(-1).tolist(), cup,
+                                      contact=config.get('geometry', {}).get('water_contact', False),
+                                      rise=config.get('geometry', {}).get('meniscus_height', .004),
+                                      width=config.get('geometry', {}).get('meniscus_width', .012),
+                                      profile=config.get('geometry', {}).get('meniscus_profile', 'ellipse'))
             p = np.asarray(p).reshape(-1, 3)
             p[:, 1] += 0.0001
             add("water", p, n, ids["water"])
@@ -323,7 +379,12 @@ def load_scene(config_path=None, *, config=None):
                    "ceiling" if mesh.name.startswith("Ceiling") else
                    "red" if mesh.material == "wall_red" else
                    "green" if mesh.material == "wall_green" else "mint")
-            add(mesh.name, mesh.positions, mesh.normals, ids[key])
+            uv = None
+            if key == 'mint' and config_mats['mint'].get('lower_tint', 1.0) != 1.0:
+                y = mesh.positions[:,:,1]
+                uv = np.zeros((*y.shape,2))
+                uv[:,:,1] = (y-y.min())/max(1e-20,y.max()-y.min())
+            add(mesh.name, mesh.positions, mesh.normals, ids[key], uv)
 
     p = np.array([[-20, -0.051, -20], [-20, -0.051, 20], [20, -0.051, 20], [20, -0.051, -20]])
     add("ground", p[[[0, 1, 2], [0, 2, 3]]], np.tile([0., 1., 0.], (2, 3, 1)), ids["ground"])
@@ -331,7 +392,7 @@ def load_scene(config_path=None, *, config=None):
     center = np.asarray(light["center"])
     w, d = light["width"] / 2, light["depth"] / 2
     p = center + np.array([[-w, 0, -d], [w, 0, -d], [w, 0, d], [-w, 0, d]])
-    data = np.zeros(17)
+    data = np.zeros(18)
     data[5], data[6], data[10], data[11:14] = EMITTER, 1.0, -1, light["radiance"]
     light_id = len(materials)
     materials.append(data)

@@ -156,7 +156,7 @@ def main(argv=None):
             if args.checkpoint:
                 from image_io import display_image
                 args.output.parent.mkdir(parents=True, exist_ok=True)
-                display_image(linear, exposure).save(args.output.with_stem(args.output.stem + "_progress"))
+                display_image(linear, exposure, **config.get('display', {})).save(args.output.with_stem(args.output.stem + "_progress"))
 
         aovs = {} if args.denoise else None
         if args.device == "cuda":

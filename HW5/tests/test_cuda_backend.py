@@ -2,6 +2,7 @@
 
 import sys
 import unittest
+import copy
 from pathlib import Path
 
 import numpy as np
@@ -96,10 +97,16 @@ class CudaParityTests(unittest.TestCase):
         # Captured camera rays include the 16384-spp firefly and three genuine
         # bright samples. Keep the original cup's scattering law even if the
         # photograph-matching defaults change; do not hide errors by clamping.
-        materials = self.scene.materials.copy()
+        # Captured rays belong to the original air-gap/smooth-interface cup.
+        # Keep that optical fixture even after the photo-fit scene is changed.
+        config = copy.deepcopy(self.config)
+        config.pop('geometry', None)
+        config['materials']['plastic'].pop('roughness', None)
+        historical_scene, _, _ = load_scene(config=config)
+        materials = historical_scene.materials.copy()
         plastic = self.scene_info['materials'].index('plastic')
         materials[plastic, 14:16] = [.08, 14.]
-        scene = self.scene._replace(materials=materials)
+        scene = historical_scene._replace(materials=materials)
         directions = np.array([
             [-.0845550000667572, -.2159743309020996, -.9727309942245483],
             [-.08478490263223648, -.2160624861717224, -.9726913571357727],
@@ -188,6 +195,23 @@ class CudaParityTests(unittest.TestCase):
                                  np.array([0., 2., 0., 4., 4., 2., 2., 2.]))
         scattered = self.gpu_trace(scene, origins, directions, flags)
         self.assertGreater(scattered.mean(), .01)
+
+    def test_rough_dielectric_paths_match_cpu_and_preserve_energy(self):
+        from test_raytracer import diagnostic_scene, horizontal_quad
+        materials = np.zeros((3,18))
+        materials[:,6],materials[:,10] = 1.,-1.
+        materials[0,5:7],materials[0,17] = [1.,1.49],.10
+        materials[1:,5] = 2.
+        materials[1,11:14],materials[2,11:14] = 1.,1.49**2
+        scene = diagnostic_scene(self.scene,[(horizontal_quad(0,1e6,True),0),
+                                             (horizontal_quad(2,1e6,False),1),
+                                             (horizontal_quad(-2,1e6,True),2)],materials)
+        flags = np.array([1,1,1,1,1,1,0,0,1],dtype=np.int64)
+        origins = np.tile([0.,1.,0.],(128,1))
+        directions = np.tile([0.,-1.,0.],(128,1))
+        result = self.gpu_trace(scene,origins,directions,flags,depth=3)
+        self.assertGreater(result.mean(),.96)
+        self.assertLessEqual(result.max(),1.+1e-9)
 
 
 if __name__ == "__main__":

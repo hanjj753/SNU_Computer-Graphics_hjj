@@ -150,6 +150,12 @@ python tools/replay_cuda_pixel.py --reference outputs/cornell_pvc_reflection_cud
 
 ## 생성한 결과
 
+- `outputs/cornell_cuda_2560x1920_ss32768.png`: 사용자가 실행한 FP32 수정 후 고해상도 결과. 2560×1920, 32768 spp, GPU 타일 131072, denoising 없음. 기록된 순수 렌더 시간은 **19,756.55초 = 5시간 29분 17초**, 진행 이미지 복사·저장 등을 포함한 렌더 루프는 **5시간 34분 39초**다. 아래의 최신 재질 보정 전 결과로 보존한다.
+- `outputs/material_v2_{ceiling,box_front,box_side,mint}.png`와 같은 이름의 JSON: 최신 설정의 GPU 부분 렌더. 앞면 4096 spp, 나머지 2048 spp이며 denoising은 없다. `*_comparison.png`는 사진 / 기존 32768 spp 전체 렌더의 축소·크롭 / 최신 부분 렌더 순서다. 샘플 수와 출력 해상도가 다르므로 노이즈 비교가 아니라 재질·명암 확인용이다.
+- `outputs/material_v2_validation.json`: 보정 전후 설정, 부분 렌더 영역·시간, 사진과의 선택 영역 색상 비교 및 검증 기록.
+- `outputs/cornell_material_v3_brightness_preview_480x360_ss2048.png`와 같은 이름의 JSON/NPY: 전역 명암 곡선을 해제한 이전 480×360·2048 spp 전체 미리보기. denoising은 없다. `outputs/material_v3_brightness_comparison.png`는 이전의 어두운 미리보기 / 밝기 복원 미리보기 순서이며, `outputs/material_v3_brightness_validation.json`에 동일 샘플·색 변환 검증을 기록한다.
+- `outputs/cornell_material_v4_wet_cup_preview_480x360_ss2048.png`와 JSON/NPY: 컵 표면·물 접촉 경계·상자 상단 굴곡을 적용한 이전 전체 미리보기. `photo_vs_material_v4_preview.png`는 사진 / 당시 렌더, `material_v4_{cup,box_logo}_comparison.png`는 해당 영역의 사진 / 별도 부분 렌더다. 모두 denoising 없이 2048 spp이며 `material_v4_validation.json`에 설정·시간·밝기 영역·검증 결과를 기록한다.
+- `outputs/cornell_material_v5_meniscus_preview_480x360_ss2048.png`와 JSON/NPY: 현재의 더 투명한 컵, 메니스커스 반사, 민트 그림자와 상자·천장 광택 보정. `photo_vs_material_v5_preview.png`는 사진 / 최신 렌더, `material_v5_details_comparison.png`는 부분별 사진 / 이전 고해상도 결과 / 최신 부분 렌더다. 모두 denoising 없이 2048 spp이며 `material_v5_validation.json`에 후보·영역·시간·검증을 기록한다.
 - `outputs/cornell_pvc_reflection.png`, `cornell_pvc_reflection_denoised.png`: 천장 PVC의 반사까지 보정한 현재 장면. 640×480, 256 spp 원본과 2단계·강도 0.8의 필터 사본이다.
 - `outputs/cornell_pvc_reflection_ss4096.png`: 같은 현재 장면을 640×480, 4096 spp로 렌더링한 원본. denoising은 적용하지 않았다. 2048 spp의 두 배 샘플이며 실행 시간은 같은 이름의 JSON에 기록한다.
 - `outputs/cornell_pvc_reflection_ss4096_denoised.png`: 저장된 4096 spp PNG에 한 단계의 보수적인 후처리를 적용한 사본. 전체 혼합은 55%, 컵·물은 최대 35%이며 큰 대비의 세부는 더 약하게 처리한다. PNG에서 복원한 근사 radiance와 추정 노이즈를 쓰며, 실제 샘플 분산을 복구한 결과는 아니다.
@@ -174,7 +180,7 @@ python tools/replay_cuda_pixel.py --reference outputs/cornell_pvc_reflection_cud
 
 128×96, 4 spp, 3회 교대 실행의 중앙값과 두 선형 RGB 영상의 차이는 `outputs/benchmark/timings.json`을 참조한다. JIT·구축·저장 시간을 제외한 값과 BVH 구축 비용을 구분한다. 검증 결과는 `outputs/verification.json`, 항목별 요구사항 대조는 `REQUIREMENTS.md`에 기록한다.
 
-현재 기본 설정은 `scene.json`이며 `python main.py`에도 바로 적용된다. 최신 색상 미리보기는 `photo_refinement_*`다. `cornell_pvc_reflection*`는 이번 FP32 재교차 수정과 소폭 색상 보정 전의 기록이고, `cornell_material_match*`는 천장 반사 보강 전 기록이다. 기존 보고서·제출 ZIP과 나머지 출력도 앞선 설정으로 생성한 기록이다. 현재 장면의 전체 결과를 새로 만들려면 다음을 실행한다.
+현재 기본 설정은 `scene.json`이며 `python main.py`에도 바로 적용된다. 최신 전체 미리보기는 `cornell_material_v5_meniscus_preview_480x360_ss2048.png`다. `material_v4_*`, `material_v3_brightness_*`와 `material_v2_*`는 이전 설정의 검증 기록이다. `photo_refinement_*`는 이전 벽 색상 보정 기록이고, `cornell_pvc_reflection*`는 FP32 재교차 수정과 벽 색상 보정 전, `cornell_material_match*`는 천장 반사 보강 전 기록이다. 기존 보고서·제출 ZIP과 나머지 출력도 앞선 설정으로 생성한 기록이다. 최신 설정의 고해상도 전체 영상은 아직 새로 렌더링하지 않았다. 현재 장면의 전체 결과를 새로 만들려면 다음을 실행한다.
 
 ```powershell
 python main.py render --width 640 --height 480 --spp 256 --max-depth 24 --diffuse-bounces 6 --output outputs/cornell_pvc_reflection.png
@@ -263,11 +269,47 @@ python main.py render --preset draft --aperture 0.045 --focus-distance 6.9 --out
 
 재귀 rendering equation은 Python 함수 호출 대신 경로 상태를 갱신하는 루프로 계산한다. 광택 BRDF와 cosine 난반사를 확률적으로 샘플링하고, 면 광원 샘플과 BSDF 샘플을 power-heuristic MIS로 결합한다. 깊이 4 이후에는 Russian roulette로 경로를 끝낸다. 유전체에서는 Fresnel 비율에 따라 반사 또는 굴절 경로를 선택하며, 전반사는 항상 반사한다. 매질 진입/이탈과 `eta²` radiance 보정은 실제 경계를 통과할 때 처리한다.
 
-컵은 내벽·외벽·바닥·입구 띠가 이어진 속이 빈 닫힌 메시다. 물도 수면의 작은 meniscus, 옆면, 바닥이 이어진 닫힌 부피다. 컵의 플라스틱 내부에서는 지수분포로 다음 산란 거리를 뽑고, 경계 전에 산란하면 균일한 구면 방향으로 경로를 이어 간다. 이 균질·등방성 부피 산란과 8% Lambert 계면 반사 혼합으로 뿌연 반투명을 표현한다. 경계 굴절과 RGB Beer 흡수는 유지하며 거친 유전체 microfacet 모델은 사용하지 않는다. 바닥과 정확히 겹치는 경계는 작은 간격으로 분리했고, 같은 거리의 교차점은 삼각형 ID 순서로 고정해 가속 순서에 따른 결과 차이를 막았다.
+컵은 내벽·외벽·바닥·입구 띠가 이어진 속이 빈 닫힌 메시다. 물도 수면의 작은 meniscus, 옆면, 바닥이 이어진 닫힌 부피다. 컵의 플라스틱 내부에서는 지수분포로 다음 산란 거리를 뽑고, 경계 전에 산란하면 균일한 구면 방향으로 경로를 이어 간다. 이 균질·등방성 부피 산란, 약한 Lambert 계면 혼합, GGX 거친 반사·굴절로 반투명 플라스틱을 표현한다. 최신 재질의 Lambert 혼합은 3.5%다. 경계 굴절과 RGB Beer 흡수는 유지한다. 바닥과 정확히 겹치는 경계는 작은 간격으로 분리했고, 같은 거리의 교차점은 삼각형 ID 순서로 고정해 가속 순서에 따른 결과 차이를 막았다.
 
 기본 장면은 12,196개 삼각형이며 카메라와 UV는 HW4의 보정값을 이어받는다. 실제 장면에 투명한 컵·물과 광택 PVC·포장지가 있으므로 별도 합성 구체를 추가하지 않았다. `scene.json`에서 카메라, 광원 radiance, 재질 반사율·광택·굴절률·흡수·산란 계수를 바꿀 수 있다. `plastic.scattering`은 장면 길이 단위당 산란 계수이며 0이면 기존의 맑은 유전체 경로다. 천장 광원의 `directional_power`는 `L_e(theta) = L_peak * cos(theta)^power`로 수직 아래 방향에 빛을 모으며, 생략하거나 0으로 설정하면 기존의 일정 radiance 면 광원이다. 광원 크기·위치와 바닥/나무 재질은 이번 보정에서 바꾸지 않았다. 모든 보정값은 사진에 맞춘 유효 매개변수이며 실측 데이터가 아니다.
 
-천장 PVC는 반사 강도를 0.14에서 0.38로, Phong 지수를 28에서 1800으로 조정했다. 넓게 퍼지던 반사 lobe가 좁아져 천장 앞쪽에 포장지의 붉은 면과 무늬가 비친다. 천장 색상도 함께 보정해 전체 밝기를 유지했다. 반사 광선은 장면의 실제 삼각형과 인쇄 텍스처를 조회하며, 재질값은 사진에 맞춘 조절값이다.
+천장 PVC는 초기 반사 강도 0.14·Phong 지수 28에서 반사를 좁히는 방향으로 조정해 천장 앞쪽에 포장지의 붉은 면과 무늬가 비치도록 했다. 최신 설정은 반사 강도 0.34·지수 900이며, 아래에 설명한 붉은 기 보정도 적용한다. 반사 광선은 장면의 실제 삼각형과 인쇄 텍스처를 조회하며, 재질값은 사진에 맞춘 조절값이다.
+
+## 고해상도 결과를 바탕으로 한 재질·명암 보정
+
+2560×1920·32768 spp 결과와 실물 사진을 비교해 네 부분을 조정했다. 천장 반사색의 청록 편향 `[0.89,1,1]`을 중립 `[1,1,1]`로 바꾸고 반사를 조금 넓혀 붉은 벽·포장지의 색이 보이도록 했다. 박스는 면별로 `box` 설정을 상속하고 `box_front`, `box_right` 등에서 일부 값만 덮어쓸 수 있다. 앞면의 광택은 0.045→0.10, 지수는 20→128로 바꾸어 인쇄된 포장지 위에 장면의 실제 반사가 겹친다. 옆면은 별도의 반사색과 약한 광택으로 어둡게 했다. 민트 도넛은 색상을 `[0.20,0.70,0.40]`로 소폭 조정하고 약한 무광택 재질을 사용한다.
+
+현재 `scene.json`은 `display.contrast=1.0`, `display.pivot=0.4`로 전역 휘도 S 곡선을 해제했다. 벽과 바닥까지 함께 어두워지는 것을 막고 기존 Reinhard→sRGB 밝기로 출력한다. 노출 2.4와 광원은 유지하며, 천장·박스 앞면과 옆면·민트의 재질 보정도 유지한다. 과거 `material_v2_*` 및 v2 전체 미리보기에는 contrast 1.35가 적용되어 있다.
+
+선택적 명암 곡선 기능은 유지한다. 활성화하면 Reinhard 뒤·sRGB 변환 전에 휘도 pivot을 기준으로 명암을 바꾸고 RGB 비율은 클리핑 전까지 유지한다. 주변 픽셀을 섞는 denoising이 아니고, 저장된 선형 RGB `.npy`에는 영향을 주지 않는다. 설정을 생략하거나 contrast를 1로 하면 기존 색 변환과 같다. 진행 PNG와 최종 PNG에 동일하게 적용하고, `denoise-file`도 메타데이터의 곡선을 역산한다. 클리핑·양자화로 복원이 불가능한 픽셀은 원본 값을 보존한다.
+
+원래 카메라 투영을 유지하는 `tools/render_region.py`로 필요한 영역만 새로 추적했다. 전체 이미지를 다시 렌더링하거나 사진의 반사를 합성한 것이 아니다. 예를 들어 HW5 폴더에서 다음과 같이 앞면만 확인할 수 있다.
+
+    python tools/render_region.py --bounds 298 176 381 373 --spp 4096 --output outputs/box_front_region.png
+
+기존 고해상도 결과를 보존하며 같은 품질로 새 설정을 실행하려면 출력 이름을 달리한다. 아래 명령은 denoising 없이 FP32·타일 131072를 사용한다.
+
+    python main.py render --device cuda --cuda-precision float32 --cuda-tile-pixels 131072 --width 2560 --height 1920 --spp 32768 --max-depth 24 --diffuse-bounces 6 --light-samples 4 --pass-spp 128 --checkpoint --save-linear --output outputs/cornell_cuda_2560x1920_ss32768_material_v5_meniscus.png
+
+컵 표면의 `materials.plastic.roughness`는 등방성 GGX의 alpha이며 0은 기존 매끈한 경계다. v4에서는 0.10, 최신 v5는 0.006이다. visible normal을 샘플링한 뒤 Fresnel 확률로 반사/굴절을 선택하고, correlated Smith의 `G/G1`과 굴절의 eta²를 경로 가중치에 반영한다. 이미지 필터가 아니라 광선이 퍼지는 모델이며 CPU와 CUDA에 같은 공식을 구현했다. 유전체 표면의 광원 기여는 BSDF 방향으로 추정하며, shadow connection은 기존의 직선 근사를 유지한다.
+
+`geometry.water_contact=true`는 물의 옆면과 바닥을 컵 내벽에 맞춘다. FP32에서도 정확히 겹치는 면의 교차 순서에 의존하지 않도록 플라스틱 내부로 약 0.015 mm의 작은 수치 겹침을 둔다. 현재 매질 아래에서 빠져나오는 비활성 경계는 스택만 갱신하며, 굴절·거칠기·Lambert 코팅을 다시 적용하지 않는다. 컵 벽을 가로지르는 검사에서 공기→플라스틱→물→플라스틱→공기 순서를 확인했다. 이 설정을 생략하면 기존 공기 틈 형상을 재현한다.
+
+`geometry.box_logo_bulge=0.018`은 한자가 있는 앞면 상단에 최대 약 1.8 mm의 완만한 돌출을 추가한다. 인쇄된 글자의 그림자와 UV는 유지하며 실제 위치와 법선을 함께 바꾼다. 변형 가장자리에서는 높이와 기울기가 0이 되어 나머지 면·모서리와 이어진다. 기존 가운데의 약한 휨도 유지한다. 노출 2.4, display contrast 1.0, 광원, 벽·바닥 재질은 변경하지 않았다.
+
+2048 spp 전체 미리보기의 순수 렌더 시간은 88.665초였다. 별도 컵 확대 영역은 47.045초, 상자 상단은 14.186초이며 첫 영역의 CUDA 초기 컴파일 등은 별도다. 이전 밝기 복원 미리보기와 같은 벽·바닥 영역의 평균 표시 휘도 차이는 약 -0.26%~+0.01%였다. 전체 화질 점수가 아니라 밝기 설정 유지 확인용이다. 테스트 43개가 통과했으며 실제 접촉부 IOR 순서, 중복 코팅 방지, 거친 경계의 에너지 한계, CPU/GPU 일치, UV·상자 경계 보존 및 기존 FP32 문제 광선을 검사했다.
+
+## 메니스커스 반사와 국소 재질 보정
+
+최신 v5는 수면의 밝은 띠가 표면 거칠기로 흐려지지 않도록 컵의 GGX alpha를 0.10→0.006, 부피 산란 계수를 14→8, Lambert 계면 혼합을 0.08→0.035로 낮췄다. 물 자체의 IOR·흡수는 유지한다. 컵을 더 투명하게 하고 수면의 반사·굴절을 더 선명하게 드러내는 방향이다.
+
+`geometry.meniscus_profile="circle"`, `meniscus_height=0.012`, `meniscus_width=0.028`은 벽 근처 폭 약 2.8 mm, 높이 약 1.2 mm의 원호 수면이다. 접촉부에서 무한히 가팔라지는 기존 타원호 대신 유한한 끝 기울기의 곡면을 사용해 반사 법선이 더 넓게 분포하도록 한다. 곡면 위치와 법선을 함께 계산하며, 수면을 발광시키거나 흰 띠를 합성하지 않는다. 물·컵의 접촉 처리는 유지한다. 음수 높이도 지원하며, 어느 방향이든 실제 접촉 링 높이에 옆면을 연결해 닫힌 메시를 유지한다. 이 형상은 사진 보정용 근사이며 실제 유체·접촉각 시뮬레이션은 아니다. 설정이 없는 과거 장면은 기존 높이 0.004·폭 0.012의 타원호를 그대로 재현한다.
+
+민트의 위쪽 색상과 무광택 재질은 유지하고 `materials.mint.lower_tint=0.76`을 추가했다. 높이에 따른 부드러운 선형 반사율 텍스처로 아랫부분만 낮추며, 위쪽 약 28%는 원래 색상 그대로다. 실제 메시의 높이 UV와 기존 CPU/CUDA bilinear texture lookup을 사용한다. 재질 색상 보정이며 화면 명암이나 간접광 가중치를 조작하지 않는다. 이 텍스처는 사진에 맞춘 유효 매개변수로, 실제 폼의 색상 분포를 측정한 것은 아니다. 설정을 생략하거나 1로 두면 기존 균일 재질을 재현한다.
+
+상자 앞면은 광택 0.10→0.16, 지수 128→112로 장면 반사를 조금 더 보이게 했다. 천장은 광택 0.34→0.39, 지수 900→1500으로 반사 명암을 좁혀 강조한다. 노출 2.4·display contrast 1.0·광원은 유지한다.
+
+최종 480×360·2048 spp 미리보기의 순수 렌더 시간은 75.148초였다. 모든 새 미리보기와 부분 렌더에는 denoising을 사용하지 않았다. 선택 영역의 수면 띠와 물 몸통의 평균 표시 휘도 차이는 17.76→33.26(사진 37.63)이었고, 민트 윗면은 거의 유지하면서 아랫부분의 표시 휘도는 약 3.5% 낮아졌다. 같은 벽·바닥 영역의 평균 밝기는 약 +0.03%~+0.16% 차이였다. 서로 다른 해상도·spp·사진 정합과 공간 평균의 영향을 받는 확인용 수치이며 화질 점수가 아니다. 원호/타원호와 양·음 높이의 메시 닫힘, 상단색을 유지하는 하부 반사율 UV, CPU/GPU 및 기존 광학 검사를 포함해 전체 테스트 45개가 통과했다.
 
 ## 기능별 비교
 
@@ -314,7 +356,9 @@ python -m unittest discover -s tests -v
 - `code/cuda_kernels.py`: CUDA용 교차·광학·부피 산란·경로 적분과 픽셀 커널
 - `code/cuda_backend.py`: GPU 선택, 배열 전송, 타일·샘플 배치, 정밀도와 실행 시간 관리
 - `tools/replay_cuda_pixel.py`: 저장된 장면 설정으로 특정 GPU 픽셀만 원래 샘플 수로 재현
+- `tools/render_region.py`: 원래 카메라 투영의 일부 영역만 GPU로 렌더링하는 재질·광원 미리보기
 - `code/volume.py`: 균질 플라스틱의 산란 거리·등방성 위상함수 및 얇은 셸 광학 길이 근사
+- `code/rough_dielectric.py`: 거친 유전체의 GGX visible normal과 correlated Smith 경로 가중치
 - `code/cup_geometry.py`, `water_surface.py`: 실제 경계 메시 생성
 - `code/denoise.py`: albedo로 나눈 조명을 normal/depth/material guide와 샘플 분산으로 여과하는 à trous 필터
 - `code/postprocess.py`: 저장된 PNG의 색 변환 역산, Haar 잔차 기반 노이즈 추정과 세부 보존 후처리. 원본 PNG를 보존한다.

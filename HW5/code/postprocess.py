@@ -19,8 +19,8 @@ from scene import load_scene
 from tracer import RenderOptions, camera_buffer
 
 
-def png_radiance(rgb, exposure):
-    """Invert this renderer's sRGB/Reinhard transform, with its Jacobian."""
+def png_radiance(rgb, exposure, *, contrast=1.0, pivot=0.4):
+    """Invert the display transform; return an RMS Jacobian noise gain per channel."""
     if not math.isfinite(exposure) or exposure <= 0:
         raise ValueError("exposure must be positive and finite")
     encoded = np.asarray(rgb, dtype=np.float64) / 255.
@@ -28,6 +28,22 @@ def png_radiance(rgb, exposure):
                       ((encoded + .055) / 1.055) ** 2.4)
     slope = np.where(encoded <= .04045, 1. / 12.92,
                      2.4 / 1.055 * ((encoded + .055) / 1.055) ** 1.4)
+    if contrast != 1.0:
+        if not math.isfinite(contrast) or contrast <= 0 or not math.isfinite(pivot) or not 0 < pivot < 1:
+            raise ValueError('Invalid display contrast/pivot')
+        weights = np.array([.2126, .7152, .0722])
+        y = np.clip(mapped @ weights, 1e-12, 1-1e-12)
+        p = math.log(pivot / (1-pivot))
+        original_y = 1. / (1. + np.exp(-np.clip(p + (np.log(y / (1-y))-p) / contrast, -700, 700)))
+        gain = original_y / y
+        derivative = original_y * (1-original_y) / (contrast * y * (1-y))
+        gain_derivative = (derivative * y - original_y) / (y*y)
+        cross_norm = gain_derivative**2 * np.sum((weights * slope)**2, axis=2)
+        squared = ((gain[:, :, None] * slope)**2
+                   + 2 * gain[:, :, None] * mapped * gain_derivative[:, :, None] * weights * slope**2
+                   + mapped**2 * cross_norm[:, :, None])
+        slope = np.sqrt(np.maximum(0., squared))
+        mapped = mapped * gain[:, :, None]
     remaining = np.maximum(1e-6, 1. - mapped)
     return mapped / remaining / exposure, slope / (remaining ** 2 * exposure)
 
@@ -80,7 +96,8 @@ def denoise_saved_png(input_path, output_path=None, *, strength=.55,
     started = time.perf_counter()
     source_hash = hashlib.sha256(source.read_bytes()).hexdigest()
     metadata = json.loads(source.with_suffix(".json").read_text(encoding="utf-8"))
-    if metadata.get("tone_mapping") != "Reinhard, then exact sRGB transfer":
+    if metadata.get("tone_mapping") not in ("Reinhard, then exact sRGB transfer",
+                                             "Reinhard, luminance contrast, then exact sRGB transfer"):
         raise ValueError("Unsupported saved-image display transform")
     scene, config, _ = load_scene(config=metadata["scene"]["config"])
     options = RenderOptions(**metadata["options"])
@@ -88,8 +105,10 @@ def denoise_saved_png(input_path, output_path=None, *, strength=.55,
     if rgb.shape != (options.height, options.width, 3):
         raise ValueError("PNG dimensions differ from render metadata")
     exposure = metadata["exposure"]
-    linear, jacobian = png_radiance(rgb, exposure)
-    if not np.array_equal(np.asarray(display_image(linear, exposure)), rgb):
+    display = metadata.get('display', {})
+    linear, jacobian = png_radiance(rgb, exposure, **display)
+    roundtrip = np.asarray(display_image(linear, exposure, **display))
+    if display.get('contrast', 1.0) == 1.0 and not np.array_equal(roundtrip, rgb):
         raise ValueError("Saved PNG does not round-trip through the renderer's display transform")
     camera = camera_buffer(config, options)
     camera[4, 1] = 0.
@@ -97,7 +116,9 @@ def denoise_saved_png(input_path, output_path=None, *, strength=.55,
     # Clipping destroys HDR information. Keep such pixels and exclude them
     # from neighbors' kernels rather than guessing a bright radiance halo.
     clipped = np.any(rgb == 255, axis=2)
-    ids[clipped] = -1
+    inverse_loss = np.any(roundtrip != rgb, axis=2)
+    protected = clipped | inverse_loss
+    ids[protected] = -1
     sigma, estimates = png_noise(rgb, albedo, normals, depth, ids)
     variance = (sigma * jacobian) ** 2
     color = linear / albedo
@@ -126,7 +147,8 @@ def denoise_saved_png(input_path, output_path=None, *, strength=.55,
              "transparent_material_strength_cap": min(strength, detail_strength),
              "color_support_sigma": 2., "contrast_detail_protection": True,
              "clipped_pixels_retained": int(np.count_nonzero(clipped)),
-             "radiance_source": "Approximate inverse of quantized 8-bit sRGB/Reinhard PNG",
+             "inverse_roundtrip_protected_pixels": int(np.count_nonzero(inverse_loss)),
+             "radiance_source": "Approximate inverse of quantized display PNG, including optional camera contrast",
              "variance_source": "Estimated from same-material 2x2 Haar residuals; not Monte Carlo sample moments",
              "estimated_sigma_srgb_255_by_material": estimates,
              "seconds_including_scene_and_jit": time.perf_counter() - started,
@@ -134,6 +156,10 @@ def denoise_saved_png(input_path, output_path=None, *, strength=.55,
     save_render(output, result, {**metadata, "denoising": stats,
                                 "source": str(source), "source_sha256": source_hash,
                                 "source_render_seconds": metadata["render_seconds"]}, exposure)
+    if np.any(protected):
+        saved = np.asarray(Image.open(output).convert('RGB')).copy()
+        saved[protected] = rgb[protected]
+        Image.fromarray(saved).save(output)
     if hashlib.sha256(source.read_bytes()).hexdigest() != source_hash:
         raise RuntimeError("Original PNG was modified")
     return output, stats

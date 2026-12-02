@@ -104,7 +104,7 @@ def upload_scene(scene, precision="float32"):
 
 def render_cuda(scene, config, options, progress=None, pass_spp=8, aovs=None, *,
                 precision="float32", device_index=0, threads_per_block=64,
-                tile_pixels=16384, samples_per_launch=8):
+                tile_pixels=16384, samples_per_launch=8, camera_override=None):
     options.validate()
     if precision not in ("float32", "float64"):
         raise ValueError("CUDA precision must be float32 or float64")
@@ -135,7 +135,10 @@ def render_cuda(scene, config, options, progress=None, pass_spp=8, aovs=None, *,
         raise ValueError("Insufficient free GPU memory for image and bounded path stacks; reduce resolution or CUDA tile size")
     started = time.perf_counter()
     dscene = upload_scene(scene, precision)
-    camera = np.ascontiguousarray(camera_buffer(config, options), dtype=dtype)
+    camera = np.ascontiguousarray(camera_buffer(config, options) if camera_override is None
+                                 else camera_override, dtype=dtype)
+    if camera.shape != (5, 3) or not np.isfinite(camera).all():
+        raise ValueError("CUDA camera must be a finite 5x3 camera buffer")
     flags = np.asarray([options.use_bvh, options.shadows, options.reflections, options.refraction,
                         options.indirect, options.textures, options.antialias, options.hard_shadows,
                         options.absorption], dtype=np.int64)
@@ -201,4 +204,6 @@ def render_cuda(scene, config, options, progress=None, pass_spp=8, aovs=None, *,
              "rays": int(counters[:, 0].sum()), "triangle_tests": int(counters[:, 1].sum()),
              "linear_mean": linear.mean(axis=(0, 1)).tolist(), "linear_max": float(linear.max()),
              "rays_per_second": int(counters[:, 0].sum()) / max(render_seconds, 1e-12)}
+    if camera_override is not None:
+        stats["camera_override"] = camera.tolist()
     return linear, stats

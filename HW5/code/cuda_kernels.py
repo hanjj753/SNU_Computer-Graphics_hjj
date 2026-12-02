@@ -2,7 +2,7 @@
 
 The optical equations, RNG sequence and feature flags mirror the CPU modules.
 CUDA uses bounded local stacks and explicit RGB operations instead of dynamic
-NumPy allocations. The CPU implementation is kept unchanged.
+NumPy allocations. CPU and CUDA support the same optical features.
 """
 
 import math
@@ -101,6 +101,47 @@ def _build_kernels(precision="float32"):
         radius = math.sqrt(max(real(0.0), real(1.0) - z * z))
         angle = real(2.0) * PI * v
         return local_to_world(axis, radius * math.cos(angle), radius * math.sin(angle), z)
+
+    @cuda.jit(device=True, inline=True)
+    def interface_roughness(material):
+        return material[17] if len(material) > 17 else real(0.0)
+
+    @cuda.jit(device=True, inline=False)
+    def visible_ggx_normal(direction, normal, alpha, u, v):
+        if abs(normal[2]) < real(.999):
+            tangent = normalize((-normal[1], normal[0], real(0.0)))
+        else:
+            tangent = normalize((real(0.0), -normal[2], normal[1]))
+        bitangent = cross(normal, tangent)
+        wo = (-direction[0], -direction[1], -direction[2])
+        h = normalize((alpha*dot(wo, tangent), alpha*dot(wo, bitangent), dot(wo, normal)))
+        if h[2] < real(.99999):
+            t1 = normalize((-h[1], h[0], real(0.0)))
+        else:
+            t1 = (real(1.0), real(0.0), real(0.0))
+        t2 = cross(h, t1)
+        radius, phi = math.sqrt(u), real(2.0)*PI*v
+        x, y = radius*math.cos(phi), radius*math.sin(phi)
+        s = real(.5)*(real(1.0)+h[2])
+        y = (real(1.0)-s)*math.sqrt(max(real(0.0),real(1.0)-x*x))+s*y
+        z = math.sqrt(max(real(0.0),real(1.0)-x*x-y*y))
+        nx = alpha*(x*t1[0]+y*t2[0]+z*h[0])
+        ny = alpha*(x*t1[1]+y*t2[1]+z*h[1])
+        nz = max(real(1e-6),x*t1[2]+y*t2[2]+z*h[2])
+        return normalize((tangent[0]*nx+bitangent[0]*ny+normal[0]*nz,
+                          tangent[1]*nx+bitangent[1]*ny+normal[1]*nz,
+                          tangent[2]*nx+bitangent[2]*ny+normal[2]*nz))
+
+    @cuda.jit(device=True, inline=True)
+    def ggx_lambda(cosine, alpha):
+        c2 = max(real(1e-20),cosine*cosine)
+        return real(.5)*(math.sqrt(real(1.0)+alpha*alpha*max(real(0.0),real(1.0)-c2)/c2)-real(1.0))
+
+    @cuda.jit(device=True, inline=True)
+    def ggx_sample_weight(normal, incoming, outgoing, alpha):
+        lo = ggx_lambda(dot(normal,incoming),alpha)
+        li = ggx_lambda(dot(normal,outgoing),alpha)
+        return (real(1.0)+lo)/(real(1.0)+lo+li)
 
     @cuda.jit(device=True, inline=True)
     def power_heuristic(a, b):
@@ -333,7 +374,10 @@ def _build_kernels(precision="float32"):
             entering = dot(direction, gn) < 0
             n = (gn[0], gn[1], gn[2]) if entering else (-gn[0], -gn[1], -gn[2])
             eta_i, eta_t, remove = medium_transition(media, size, mid, entering, scene.materials)
-            if volume_connection and scattering_coefficient(scene.materials[mid]) > real(0.0):
+            inactive = not entering and 0 <= remove < size - 1
+            if inactive:
+                fresnel, tir = real(0.0), False
+            elif volume_connection and scattering_coefficient(scene.materials[mid]) > real(0.0):
                 interface_ratio = (eta_i - eta_t) / (eta_i + eta_t)
                 fresnel = interface_ratio * interface_ratio
                 tir = False
@@ -343,8 +387,9 @@ def _build_kernels(precision="float32"):
                 return ((real(0.0), real(0.0), real(0.0)), tests, rays)
             if not flags[2]:
                 fresnel = real(0.0)
-            for channel in range(3):
-                trans[channel] *= (real(1.0) - fresnel) * (real(1.0) - scene.materials[mid, 14])
+            if not inactive:
+                for channel in range(3):
+                    trans[channel] *= (real(1.0) - fresnel) * (real(1.0) - scene.materials[mid, 14])
             if volume_connection:
                 for channel in range(3):
                     trans[channel] *= (eta_i / eta_t) * (eta_i / eta_t)
@@ -486,12 +531,22 @@ def _build_kernels(precision="float32"):
                 break
             diffuse_interface = False
             if kind == 1 and flags[3]:
+                eta_i, eta_t, remove = medium_transition(media, media_size, mid, entering, scene.materials)
+                if not entering and 0 <= remove < media_size - 1:
+                    media_size = update_media(media, media_size, mid, entering, remove)
+                    origin = offset_origin(point, gn, direction)
+                    continue
                 state, mixture_coin = random_float(state)
                 diffuse_interface = mixture_coin < mat[14]
             if kind == 1 and flags[3] and (not diffuse_interface):
-                eta_i, eta_t, remove = medium_transition(media, media_size, mid, entering, scene.materials)
+                alpha = interface_roughness(mat) if eta_i != eta_t else real(0.0)
+                macro_normal, incoming = normal, direction
+                if alpha > real(0.0):
+                    state, a = random_float(state)
+                    state, b = random_float(state)
+                    normal = visible_ggx_normal(direction, normal, alpha, a, b)
                 fresnel, transmitted, tir = dielectric(direction, normal, eta_i, eta_t)
-                if not tir and dot(transmitted, geometric_normal) >= real(0.0):
+                if alpha == real(0.0) and not tir and dot(transmitted, geometric_normal) >= real(0.0):
                     normal = geometric_normal
                     fresnel, transmitted, tir = dielectric(direction, normal, eta_i, eta_t)
                 if not flags[2] and (not tir):
@@ -500,15 +555,25 @@ def _build_kernels(precision="float32"):
                 if coin < fresnel or tir:
                     direction = reflect(direction, normal)
                     if dot(direction, geometric_normal) <= 0:
+                        if alpha > real(0.0):
+                            break
                         direction = reflect(direction, geometric_normal)
                 else:
                     direction = transmitted
+                    if alpha > real(0.0) and dot(direction, geometric_normal) >= real(0.0):
+                        break
                     media_size = update_media(media, media_size, mid, entering, remove)
                     ratio = eta_i / eta_t
                     ratio = ratio * ratio
                     for channel in range(3):
                         throughput[channel] *= ratio
                     eta_scale /= ratio
+                if alpha > real(0.0):
+                    if dot(macro_normal,direction)*dot(geometric_normal,direction) <= real(0.0):
+                        break
+                    weight = ggx_sample_weight(macro_normal,incoming,direction,alpha)
+                    for channel in range(3):
+                        throughput[channel] *= weight
                 origin = offset_origin(point, gn, direction)
                 previous_delta, previous_pdf = (True, real(0.0))
                 continue

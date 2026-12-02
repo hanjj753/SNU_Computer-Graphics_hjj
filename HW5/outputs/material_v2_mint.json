@@ -1,0 +1,306 @@
+{
+  "device": "cuda",
+  "backend": "numba-cuda",
+  "gpu_index": 0,
+  "gpu_name": "NVIDIA GeForce RTX 4060",
+  "compute_capability": [
+    8,
+    9
+  ],
+  "free_memory_bytes": 7441743872,
+  "total_memory_bytes": 8585216000,
+  "packages": {
+    "numba": "0.68.1",
+    "numba-cuda": "0.30.4",
+    "numpy": "2.5.4",
+    "cuda-bindings": "12.9.11",
+    "cuda-toolkit": "12.9.2.0"
+  },
+  "options": {
+    "width": 66,
+    "height": 38,
+    "spp": 2048,
+    "max_depth": 24,
+    "diffuse_bounces": 6,
+    "light_samples": 4,
+    "seed": 2026,
+    "use_bvh": true,
+    "shadows": true,
+    "reflections": true,
+    "refraction": true,
+    "indirect": true,
+    "textures": true,
+    "antialias": true,
+    "hard_shadows": false,
+    "absorption": true,
+    "aperture": null,
+    "focus_distance": null
+  },
+  "path_precision": "float32",
+  "accumulation_precision": "float64",
+  "threads_per_block": 64,
+  "tile_pixels": 131072,
+  "samples_per_launch": 8,
+  "warmup_seconds": 16.927449699956924,
+  "host_to_device_seconds": 0.017829200020059943,
+  "device_to_host_seconds": 0.00034449994564056396,
+  "render_seconds": 26.284637200064026,
+  "elapsed_seconds": 26.285195800010115,
+  "render_timing": "kernel launches plus synchronization; excludes JIT, upload and progress copies",
+  "rays": 49140164,
+  "triangle_tests": 578757360,
+  "linear_mean": [
+    0.21273090998460706,
+    0.3052057283351126,
+    0.3135448287369983
+  ],
+  "linear_max": 1.1203184217653768,
+  "rays_per_second": 1869539.3672726934,
+  "camera_override": [
+    [
+      1.437600016593933,
+      1.4746999740600586,
+      5.061399936676025
+    ],
+    [
+      -0.17105825245380402,
+      -0.25373485684394836,
+      -1.0106663703918457
+    ],
+    [
+      0.999947726726532,
+      0.0,
+      -0.010225941427052021
+    ],
+    [
+      0.00045740505447611213,
+      0.9989991188049316,
+      0.04472753405570984
+    ],
+    [
+      0.03914835304021835,
+      0.0,
+      6.900000095367432
+    ]
+  ],
+  "crop_xyxy": [
+    209,
+    366,
+    275,
+    404
+  ],
+  "crop_reference_resolution": [
+    640,
+    480
+  ],
+  "scene": {
+    "triangles": 12196,
+    "bvh_nodes": 7623,
+    "bvh_depth": 19,
+    "bvh_build_seconds": 0.8028512999881059,
+    "scene_load_seconds": 1.541494800010696,
+    "objects": {
+      "box_front": 1152,
+      "box_left": 1152,
+      "box_back": 1152,
+      "box_right": 1152,
+      "box_bottom": 1152,
+      "box_top": 1152,
+      "plastic_cup": 1344,
+      "Torus_Torus": 1152,
+      "Floor_Cube.001": 12,
+      "Back_Wall_Cube.002": 12,
+      "Left_Wall_Cube.003": 12,
+      "Right_Wall_Cube.004": 12,
+      "Ceiling1_Cube.005": 12,
+      "Ceiling2_Cube.006": 12,
+      "Ceiling3_Cube.007": 12,
+      "Ceiling4_Cube.008": 12,
+      "water": 2688,
+      "ground": 2,
+      "area_light": 2
+    },
+    "materials": [
+      "back",
+      "floor",
+      "ceiling",
+      "red",
+      "green",
+      "mint",
+      "ground",
+      "plastic",
+      "water",
+      "box_front",
+      "box_back",
+      "box_right",
+      "box_left",
+      "box_top",
+      "box_bottom",
+      "area_light"
+    ],
+    "config": {
+      "camera": {
+        "eye": [
+          1.4376,
+          1.4747,
+          5.0614
+        ],
+        "target": [
+          1.3705,
+          1.7685,
+          -1.5
+        ],
+        "up": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "fov": 52.6253,
+        "focus_distance": 6.9,
+        "aperture": 0.0
+      },
+      "light": {
+        "center": [
+          1.45,
+          3.002,
+          -1.5
+        ],
+        "width": 0.6,
+        "depth": 0.6,
+        "radiance": [
+          79.17,
+          89.72,
+          105.56
+        ],
+        "directional_power": 1.45
+      },
+      "exposure": 2.4,
+      "materials": {
+        "back": {
+          "color": [
+            0.59,
+            0.72,
+            0.82
+          ],
+          "specular": 0.035,
+          "exponent": 32.0
+        },
+        "floor": {
+          "color": [
+            0.65,
+            0.73,
+            0.85
+          ],
+          "specular": 0.01,
+          "exponent": 32.0
+        },
+        "ceiling": {
+          "color": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "specular": 0.34,
+          "exponent": 900.0
+        },
+        "red": {
+          "color": [
+            0.68,
+            0.065,
+            0.0725
+          ],
+          "specular": 0.16,
+          "exponent": 32.0
+        },
+        "green": {
+          "color": [
+            0.057,
+            0.31,
+            0.15
+          ],
+          "specular": 0.18,
+          "exponent": 48.0
+        },
+        "mint": {
+          "color": [
+            0.2,
+            0.7,
+            0.4
+          ],
+          "specular": 0.0,
+          "exponent": 9.0
+        },
+        "ground": {
+          "color": [
+            0.3,
+            0.19,
+            0.1
+          ],
+          "specular": 0.0,
+          "exponent": 16.0
+        },
+        "box": {
+          "color": [
+            0.8,
+            0.8,
+            0.84
+          ],
+          "specular": 0.045,
+          "exponent": 20.0
+        },
+        "plastic": {
+          "color": [
+            0.85,
+            0.86,
+            0.88
+          ],
+          "ior": 1.49,
+          "absorption": [
+            0.1,
+            2.3,
+            3.0
+          ],
+          "diffuse_interface": 0.08,
+          "scattering": 14.0
+        },
+        "water": {
+          "ior": 1.333,
+          "absorption": [
+            0.18,
+            0.07,
+            0.035
+          ]
+        },
+        "box_front": {
+          "color": [
+            0.72,
+            0.72,
+            0.756
+          ],
+          "specular": 0.1,
+          "exponent": 128.0
+        },
+        "box_right": {
+          "color": [
+            0.4,
+            0.55,
+            1.0
+          ],
+          "specular": 0.025,
+          "exponent": 96.0
+        }
+      },
+      "display": {
+        "contrast": 1.35,
+        "pivot": 0.4
+      }
+    }
+  },
+  "exposure": 2.4,
+  "tone_mapping": "Reinhard, luminance contrast, then exact sRGB transfer",
+  "display": {
+    "contrast": 1.35,
+    "pivot": 0.4
+  },
+  "output": "D:\\Workspace\\Computer Graphics\\HW5\\outputs\\material_v2_mint.png"
+}

@@ -17,6 +17,7 @@ from sampling import (EPSILON, PI, cosine_direction, dielectric, dot, emitter_we
                       radical_inverse, random_float, reflect, sample_seed)
 from volume import (ISOTROPIC_PDF, free_flight, isotropic_direction,
                     scattering_coefficient, shell_connection_distance)
+from rough_dielectric import interface_roughness, visible_ggx_normal, ggx_sample_weight
 
 
 @dataclass
@@ -144,7 +145,10 @@ def shadow_transmittance(origin, direction, distance, scene, flags, initial_medi
         entering = dot(direction, gn) < 0
         n = (gn[0], gn[1], gn[2]) if entering else (-gn[0], -gn[1], -gn[2])
         eta_i, eta_t, remove = medium_transition(media, size, mid, entering, scene.materials)
-        if volume_connection and scattering_coefficient(scene.materials[mid]) > 0.0:
+        inactive = not entering and 0 <= remove < size - 1
+        if inactive:
+            fresnel, tir = 0.0, False
+        elif volume_connection and scattering_coefficient(scene.materials[mid]) > 0.0:
             # Direct-light connections through cloudy plastic use normal-incidence
             # Fresnel. This straight-connection approximation omits refractive
             # focusing and avoids a false macro-surface TIR cutoff. Camera paths
@@ -157,7 +161,8 @@ def shadow_transmittance(origin, direction, distance, scene, flags, initial_medi
             return np.zeros(3), tests, rays
         if not flags[2]:
             fresnel = 0.0
-        trans *= (1.0 - fresnel) * (1.0 - scene.materials[mid, 14])
+        if not inactive:
+            trans *= (1.0 - fresnel) * (1.0 - scene.materials[mid, 14])
         if volume_connection:
             # Radiance crossing out of a denser medium grows by eta^2; this
             # cancels the camera path's entrance factor. It is not power gain.
@@ -313,14 +318,26 @@ def trace_path(origin, direction, scene, flags, max_depth, diffuse_limit, light_
 
         diffuse_interface = False
         if kind == 1 and flags[3]:
+            eta_i, eta_t, remove = medium_transition(media, media_size, mid, entering, scene.materials)
+            # In the tiny wet contact overlap, exiting an underlying medium
+            # only changes stack membership, not the active optical material.
+            if not entering and 0 <= remove < media_size - 1:
+                media_size = update_media(media, media_size, mid, entering, remove)
+                origin = offset_origin(point, gn, direction)
+                continue
             # A small matte interface component supplements the separately
             # sampled bulk scattering; this branch only reflects at the boundary.
             state, mixture_coin = random_float(state)
             diffuse_interface = mixture_coin < mat[14]
         if kind == 1 and flags[3] and not diffuse_interface:
-            eta_i, eta_t, remove = medium_transition(media, media_size, mid, entering, scene.materials)
+            alpha = interface_roughness(mat) if eta_i != eta_t else 0.0
+            macro_normal, incoming = normal, direction
+            if alpha > 0:
+                state, a = random_float(state)
+                state, b = random_float(state)
+                normal = visible_ggx_normal(direction, normal, alpha, a, b)
             fresnel, transmitted, tir = dielectric(direction, normal, eta_i, eta_t)
-            if not tir and dot(transmitted, geometric_normal) >= 0.0:
+            if alpha == 0 and not tir and dot(transmitted, geometric_normal) >= 0.0:
                 normal = geometric_normal
                 fresnel, transmitted, tir = dielectric(direction, normal, eta_i, eta_t)
             if not flags[2] and not tir:
@@ -330,14 +347,24 @@ def trace_path(origin, direction, scene, flags, max_depth, diffuse_limit, light_
                 direction = reflect(direction, normal)
                 # A smooth normal can reflect under the actual polygon at a seam.
                 if dot(direction, geometric_normal) <= 0:
+                    if alpha > 0:
+                        break
                     direction = reflect(direction, geometric_normal)
             else:
                 direction = transmitted
+                if alpha > 0 and dot(direction, geometric_normal) >= 0:
+                    break
                 media_size = update_media(media, media_size, mid, entering, remove)
                 ratio = (eta_i / eta_t) ** 2
                 throughput *= ratio
                 eta_scale /= ratio
+            if alpha > 0:
+                if dot(macro_normal, direction) * dot(geometric_normal, direction) <= 0:
+                    break
+                throughput *= ggx_sample_weight(macro_normal, incoming, direction, alpha)
             origin = offset_origin(point, gn, direction)
+            # Interfaces use BSDF-only light sampling, including rough GGX;
+            # emitter hits therefore have MIS weight one.
             previous_delta, previous_pdf = True, 0.0
             continue
 

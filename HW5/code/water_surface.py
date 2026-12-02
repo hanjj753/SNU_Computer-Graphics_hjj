@@ -9,15 +9,17 @@ MENISCUS_WIDTH = 0.012
 RADIUS_MARGIN = 0.001
 ANGULAR_SEGMENTS = 96
 MENISCUS_RINGS = 12
+CONTACT_OVERLAP = 0.00015  # 0.015 mm; safely larger than ray offsets, inside plastic.
 
 
-def meniscus_height(t):
+def meniscus_height(t, height=MENISCUS_HEIGHT):
     """중앙에서 평평하고 접촉선에서는 가파르게 올라가는 타원호 단면."""
     t = max(0.0, min(1.0, t))
-    return MENISCUS_HEIGHT * (1.0-math.sqrt(max(0.0, 1.0-t*t)))
+    return height * (1.0-math.sqrt(max(0.0, 1.0-t*t)))
 
 
-def build_water_surface(positions):
+def build_water_surface(positions, *, contact_radius=None,
+                        rise=MENISCUS_HEIGHT, width=MENISCUS_WIDTH, profile='ellipse'):
     """원본 물의 위치·높이를 읽고, 위쪽 수면의 positions/normals를 반환한다."""
     points = list(zip(positions[0::3], positions[1::3], positions[2::3]))
     level = max(p[1] for p in points)
@@ -30,13 +32,29 @@ def build_water_surface(positions):
         math.hypot(x - center_x, z - center_z)
         for x, y, z in points if abs(y - level) < 1e-5
     ) + RADIUS_MARGIN
-    flat_radius = radius - MENISCUS_WIDTH
+    if contact_radius is not None:
+        radius = contact_radius
+    if not math.isfinite(rise) or not math.isfinite(width) or not 0 < width < radius:
+        raise ValueError('Meniscus rise must be finite and width inside the water radius')
+    if profile not in ('ellipse','circle') or (profile == 'circle' and abs(rise) >= width):
+        raise ValueError('Circular meniscus requires abs(rise) < width')
+    flat_radius = radius - width
 
     def vertex(r, angle):
         # 중앙에서는 t=0. 벽 근처의 좁은 구간에서만 수면이 올라간다.
-        t = max(0.0, min(1.0, (r - flat_radius) / MENISCUS_WIDTH))
-        y = level + meniscus_height(t)
-        slope = MENISCUS_HEIGHT*t/(MENISCUS_WIDTH*math.sqrt(max(1e-12,1.0-t*t)))
+        t = max(0.0, min(1.0, (r - flat_radius) / width))
+        if profile == 'circle' and rise != 0:
+            # Finite-contact-angle circular arc. The old ellipse has an
+            # infinite slope at the wall, compressing useful reflection
+            # normals into a very narrow part of its outermost ring.
+            arc_radius = (width*width+rise*rise)/(2*abs(rise))
+            x = width*t
+            d = math.sqrt(max(1e-20,arc_radius*arc_radius-x*x))
+            y = level + math.copysign(x*x/(arc_radius+d),rise)
+            slope = math.copysign(x/d,rise)
+        else:
+            y = level + meniscus_height(t, rise)
+            slope = rise*t/(width*math.sqrt(max(1e-12,1.0-t*t)))
         c, s = math.cos(angle), math.sin(angle)
 
         # y=h(r)의 기울기에서 구한 위쪽 법선: (-dh/dx, 1, -dh/dz).
@@ -46,7 +64,7 @@ def build_water_surface(positions):
         return (center_x + r * c, y, center_z + r * s), normal
 
     radii = [flat_radius] + [
-        flat_radius + MENISCUS_WIDTH * i / MENISCUS_RINGS
+        flat_radius + width * i / MENISCUS_RINGS
         for i in range(1, MENISCUS_RINGS + 1)
     ]
     rings = [
@@ -73,16 +91,29 @@ def build_water_surface(positions):
     return surface_positions, surface_normals
 
 
-def build_water_volume(positions, cup_mesh):
+def build_water_volume(positions, cup_mesh, *, contact=False,
+                       rise=MENISCUS_HEIGHT, width=MENISCUS_WIDTH, profile='ellipse'):
     """수면에 옆면·바닥을 연결해 매질 진입/이탈을 추적할 닫힌 경계를 만든다."""
-    surface_positions, surface_normals = build_water_surface(positions)
     points = list(zip(positions[0::3], positions[1::3], positions[2::3]))
+    (iy0, ir0), (iy1, ir1) = cup_mesh.inner_profile
+
+    def inner_radius(y):
+        return ir0 + (ir1-ir0) * (y-iy0) / (iy1-iy0)
+
+    contact_radius = (inner_radius(max(p[1] for p in points) + rise)
+                      + CONTACT_OVERLAP) if contact else None
+    surface_positions, surface_normals = build_water_surface(positions, contact_radius=contact_radius,
+                                                            rise=rise, width=width, profile=profile)
     cx = (min(p[0] for p in points) + max(p[0] for p in points)) / 2
     cz = (min(p[2] for p in points) + max(p[2] for p in points)) / 2
     raw_bottom = min(p[1] for p in points)
     # 물의 바닥이 플라스틱 바닥 안으로 들어가지 않도록 컵 안쪽 높이에 맞춘다.
     bottom = max(raw_bottom,cup_mesh.inner_profile[0][0]+0.0001)
-    top = max(surface_positions[1::3])
+    if contact:
+        bottom = cup_mesh.inner_profile[0][0] - CONTACT_OVERLAP
+    # The side wall joins the contact ring, including a depressed (convex)
+    # meniscus whose center lies above this ring.
+    top = (max(surface_positions[1::3]) if rise >= 0 else min(surface_positions[1::3]))
     lower_radius = max(
         math.hypot(x - cx, z - cz) for x, y, z in points
         if abs(y - raw_bottom) < 1e-5
@@ -92,6 +123,8 @@ def build_water_volume(positions, cup_mesh):
         for x, y, z in zip(surface_positions[0::3], surface_positions[1::3], surface_positions[2::3])
     )
     lower_radius += (upper_radius-lower_radius)*(bottom-raw_bottom)/(top-raw_bottom)
+    if contact:
+        lower_radius = inner_radius(bottom) + CONTACT_OVERLAP
     slope = (upper_radius - lower_radius) / (top - bottom)
     length = math.sqrt(1 + slope * slope)
 

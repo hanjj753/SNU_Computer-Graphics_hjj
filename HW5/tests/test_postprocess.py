@@ -7,11 +7,32 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
-from image_io import display_image
+from image_io import display_image, luminance_contrast
 from postprocess import png_noise, png_radiance
 
 
 class SavedPngTests(unittest.TestCase):
+    def test_luminance_contrast_preserves_pivot_and_color_ratios(self):
+        rgb = np.array([[[0.,0.,0.],[.02,.04,.03],[.4,.4,.4],[.7,.8,.75]]])
+        result = luminance_contrast(rgb, contrast=1.35, pivot=.4)
+        np.testing.assert_array_equal(result[0,0], [0.,0.,0.])
+        np.testing.assert_allclose(result[0,2], rgb[0,2])
+        self.assertTrue((result[0,1] < rgb[0,1]).all())
+        self.assertTrue((result[0,3] > rgb[0,3]).all())
+        np.testing.assert_allclose(result[0,1]/result[0,1,0], rgb[0,1]/rgb[0,1,0])
+
+    def test_contrast_png_inverse_roundtrip(self):
+        rng = np.random.default_rng(219)
+        for contrast in (1.2,1.35,1.5):
+            # Use colors in the forward transform's gamut. An arbitrary RGB
+            # cube includes colors that this luminance curve cannot produce.
+            source = rng.uniform(.01, .8, (24,32,3))
+            rgb = np.asarray(display_image(source, 2.4, contrast=contrast, pivot=.4))
+            linear, jacobian = png_radiance(rgb, 2.4, contrast=contrast, pivot=.4)
+            np.testing.assert_array_equal(np.asarray(display_image(linear, 2.4, contrast=contrast, pivot=.4)), rgb)
+            self.assertTrue(np.isfinite(jacobian).all())
+            self.assertTrue((jacobian > 0).all())
+
     def test_inverse_display_preserves_every_8bit_value(self):
         rgb = np.repeat(np.arange(256, dtype=np.uint8).reshape(16, 16, 1), 3, axis=2)
         for exposure in (.7, 2.4, 5.):

@@ -1,0 +1,453 @@
+{
+  "before_config": {
+    "camera": {
+      "eye": [
+        1.4376,
+        1.4747,
+        5.0614
+      ],
+      "target": [
+        1.3705,
+        1.7685,
+        -1.5
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "fov": 52.6253,
+      "focus_distance": 6.9,
+      "aperture": 0.0
+    },
+    "light": {
+      "center": [
+        1.45,
+        3.002,
+        -1.5
+      ],
+      "width": 0.6,
+      "depth": 0.6,
+      "radiance": [
+        79.17,
+        89.72,
+        105.56
+      ],
+      "directional_power": 1.45
+    },
+    "exposure": 2.4,
+    "materials": {
+      "back": {
+        "color": [
+          0.59,
+          0.72,
+          0.82
+        ],
+        "specular": 0.035,
+        "exponent": 32.0
+      },
+      "floor": {
+        "color": [
+          0.65,
+          0.73,
+          0.85
+        ],
+        "specular": 0.01,
+        "exponent": 32.0
+      },
+      "ceiling": {
+        "color": [
+          0.89,
+          1.0,
+          1.0
+        ],
+        "specular": 0.38,
+        "exponent": 1800.0
+      },
+      "red": {
+        "color": [
+          0.68,
+          0.065,
+          0.0725
+        ],
+        "specular": 0.16,
+        "exponent": 32.0
+      },
+      "green": {
+        "color": [
+          0.057,
+          0.31,
+          0.15
+        ],
+        "specular": 0.18,
+        "exponent": 48.0
+      },
+      "mint": {
+        "color": [
+          0.2,
+          0.73,
+          0.43
+        ],
+        "specular": 0.03,
+        "exponent": 9.0
+      },
+      "ground": {
+        "color": [
+          0.3,
+          0.19,
+          0.1
+        ],
+        "specular": 0.0,
+        "exponent": 16.0
+      },
+      "box": {
+        "color": [
+          0.8,
+          0.8,
+          0.84
+        ],
+        "specular": 0.045,
+        "exponent": 20.0
+      },
+      "plastic": {
+        "color": [
+          0.85,
+          0.86,
+          0.88
+        ],
+        "ior": 1.49,
+        "absorption": [
+          0.1,
+          2.3,
+          3.0
+        ],
+        "diffuse_interface": 0.08,
+        "scattering": 14.0
+      },
+      "water": {
+        "ior": 1.333,
+        "absorption": [
+          0.18,
+          0.07,
+          0.035
+        ]
+      }
+    }
+  },
+  "after_config": {
+    "camera": {
+      "eye": [
+        1.4376,
+        1.4747,
+        5.0614
+      ],
+      "target": [
+        1.3705,
+        1.7685,
+        -1.5
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "fov": 52.6253,
+      "focus_distance": 6.9,
+      "aperture": 0.0
+    },
+    "light": {
+      "center": [
+        1.45,
+        3.002,
+        -1.5
+      ],
+      "width": 0.6,
+      "depth": 0.6,
+      "radiance": [
+        79.17,
+        89.72,
+        105.56
+      ],
+      "directional_power": 1.45
+    },
+    "exposure": 2.4,
+    "display": {
+      "contrast": 1.35,
+      "pivot": 0.4
+    },
+    "materials": {
+      "back": {
+        "color": [
+          0.59,
+          0.72,
+          0.82
+        ],
+        "specular": 0.035,
+        "exponent": 32.0
+      },
+      "floor": {
+        "color": [
+          0.65,
+          0.73,
+          0.85
+        ],
+        "specular": 0.01,
+        "exponent": 32.0
+      },
+      "ceiling": {
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "specular": 0.34,
+        "exponent": 900.0
+      },
+      "red": {
+        "color": [
+          0.68,
+          0.065,
+          0.0725
+        ],
+        "specular": 0.16,
+        "exponent": 32.0
+      },
+      "green": {
+        "color": [
+          0.057,
+          0.31,
+          0.15
+        ],
+        "specular": 0.18,
+        "exponent": 48.0
+      },
+      "mint": {
+        "color": [
+          0.2,
+          0.7,
+          0.4
+        ],
+        "specular": 0.0,
+        "exponent": 9.0
+      },
+      "ground": {
+        "color": [
+          0.3,
+          0.19,
+          0.1
+        ],
+        "specular": 0.0,
+        "exponent": 16.0
+      },
+      "box": {
+        "color": [
+          0.8,
+          0.8,
+          0.84
+        ],
+        "specular": 0.045,
+        "exponent": 20.0
+      },
+      "box_front": {
+        "color": [
+          0.72,
+          0.72,
+          0.756
+        ],
+        "specular": 0.1,
+        "exponent": 128.0
+      },
+      "box_right": {
+        "color": [
+          0.4,
+          0.55,
+          1.0
+        ],
+        "specular": 0.025,
+        "exponent": 96.0
+      },
+      "plastic": {
+        "color": [
+          0.85,
+          0.86,
+          0.88
+        ],
+        "ior": 1.49,
+        "absorption": [
+          0.1,
+          2.3,
+          3.0
+        ],
+        "diffuse_interface": 0.08,
+        "scattering": 14.0
+      },
+      "water": {
+        "ior": 1.333,
+        "absorption": [
+          0.18,
+          0.07,
+          0.035
+        ]
+      }
+    }
+  },
+  "full_frame_rerendered": false,
+  "denoising_applied": false,
+  "note": "New off-axis region renders share the original projection. Before is a downscaled crop of the 2560x1920 32768-spp render. Different resolution and spp: compare materials and lighting, not noise.",
+  "tests": {
+    "command": "python -m unittest discover -s tests -v",
+    "environment": "snu_graphics_hjj",
+    "passed": 38,
+    "seconds": 53.19
+  },
+  "regions": {
+    "ceiling": {
+      "seconds": 10.679525300394744,
+      "spp": 2048,
+      "mean_rgb": [
+        128.9454612780364,
+        99.87008040626323,
+        102.98682818451121
+      ],
+      "photo_mean_rgb": [
+        136.77840668641556,
+        109.71180702496827,
+        111.95138595006348
+      ],
+      "bounds_xyxy_at_640x480": [
+        187,
+        112,
+        465,
+        180
+      ],
+      "image": "D:\\Workspace\\Computer Graphics\\HW5\\outputs\\material_v2_ceiling.png",
+      "comparison": "D:\\Workspace\\Computer Graphics\\HW5\\outputs\\material_v2_ceiling_comparison.png"
+    },
+    "front": {
+      "seconds": 55.20740209997166,
+      "spp": 4096,
+      "mean_rgb": [
+        132.14647422176014,
+        88.30780991988257,
+        91.81554644975843
+      ],
+      "photo_mean_rgb": [
+        137.41826188000735,
+        86.65812488532812,
+        92.6681548529142
+      ],
+      "bounds_xyxy_at_640x480": [
+        298,
+        176,
+        381,
+        373
+      ],
+      "image": "D:\\Workspace\\Computer Graphics\\HW5\\outputs\\material_v2_box_front.png",
+      "comparison": "D:\\Workspace\\Computer Graphics\\HW5\\outputs\\material_v2_box_front_comparison.png"
+    },
+    "side": {
+      "seconds": 2.390723700169474,
+      "spp": 2048,
+      "mean_rgb": [
+        9.726011102299761,
+        4.593576526566217,
+        4.690325138778747
+      ],
+      "photo_mean_rgb": [
+        14.942109436954798,
+        9.136003172085646,
+        12.817076394395983
+      ],
+      "bounds_xyxy_at_640x480": [
+        383,
+        185,
+        422,
+        379
+      ],
+      "image": "D:\\Workspace\\Computer Graphics\\HW5\\outputs\\material_v2_box_side.png",
+      "comparison": "D:\\Workspace\\Computer Graphics\\HW5\\outputs\\material_v2_box_side_comparison.png"
+    },
+    "mint": {
+      "seconds": 26.284637200064026,
+      "spp": 2048,
+      "mean_rgb": [
+        129.42902711323765,
+        152.6806220095694,
+        149.10047846889952
+      ],
+      "photo_mean_rgb": [
+        123.83333333333333,
+        151.55143540669857,
+        147.96969696969697
+      ],
+      "lit": {
+        "photo": [
+          124.33723653395785,
+          188.08899297423886,
+          170.72833723653395
+        ],
+        "render": [
+          127.4519906323185,
+          183.3887587822014,
+          164.76814988290397
+        ]
+      },
+      "shade": {
+        "photo": [
+          53.441964285714285,
+          94.484375,
+          78.72321428571429
+        ],
+        "render": [
+          59.642857142857146,
+          100.60714285714286,
+          89.50669642857143
+        ],
+        "before": [
+          74.44196428571429,
+          121.58035714285714,
+          110.63392857142857
+        ]
+      },
+      "bounds_xyxy_at_640x480": [
+        209,
+        366,
+        275,
+        404
+      ],
+      "image": "D:\\Workspace\\Computer Graphics\\HW5\\outputs\\material_v2_mint.png",
+      "comparison": "D:\\Workspace\\Computer Graphics\\HW5\\outputs\\material_v2_mint_comparison.png"
+    }
+  },
+  "previous_full_frame": {
+    "render_seconds": 19756.551586499903,
+    "elapsed_seconds": 20078.647816499928,
+    "warmup_seconds": 16.30696529999841,
+    "options": {
+      "width": 2560,
+      "height": 1920,
+      "spp": 32768,
+      "max_depth": 24,
+      "diffuse_bounces": 6,
+      "light_samples": 4,
+      "seed": 2026,
+      "use_bvh": true,
+      "shadows": true,
+      "reflections": true,
+      "refraction": true,
+      "indirect": true,
+      "textures": true,
+      "antialias": true,
+      "hard_shadows": false,
+      "absorption": true,
+      "aperture": null,
+      "focus_distance": null
+    }
+  },
+  "source_sha256": {
+    "D:\\Workspace\\Computer Graphics\\HW5\\outputs\\cornell_cuda_2560x1920_ss32768.png": "3572fed0e2acb018722104720bb6d7a8626966dceccc42a6d5ea43e346046264",
+    "D:\\Workspace\\Computer Graphics\\HW5\\outputs\\cornell_cuda_2560x1920_ss32768.json": "8adcfcace7e3362a2bd2d8b1ea38431b95203c2484c71bb67b0a71227733b24e",
+    "D:\\Workspace\\Computer Graphics\\HW5\\outputs\\cornell_cuda_2560x1920_ss32768.npy": "169afa8653270bc95b8f2f397059f0dddf2efd9d100c89c34d041d1cecaf0a49",
+    "D:\\Workspace\\Computer Graphics\\HW5\\pictures\\Cornell Box.jpg": "184f81fe97fffdae6d07483590b03239969479eb4cd0ce54544898ebf0f15d0f"
+  }
+}

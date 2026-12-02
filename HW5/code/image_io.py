@@ -7,9 +7,25 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 
-def display_image(linear, exposure=2.4):
+def luminance_contrast(mapped, contrast=1.0, pivot=0.4):
+    """Monotone camera-response S curve; keeps the pivot and RGB ratios fixed."""
+    if not np.isfinite(contrast) or contrast <= 0 or not np.isfinite(pivot) or not 0 < pivot < 1:
+        raise ValueError('Display contrast must be positive; pivot must be inside (0,1)')
+    if contrast == 1.0:
+        return mapped
+    y = mapped @ np.array([.2126, .7152, .0722])
+    t = np.clip(y, 1e-12, 1-1e-12)
+    p = np.log(pivot / (1-pivot))
+    z = p + contrast * (np.log(t / (1-t)) - p)
+    adjusted = 1. / (1. + np.exp(-np.clip(z, -700, 700)))
+    gain = np.divide(adjusted, y, out=np.zeros_like(y), where=y > 0)
+    return mapped * gain[:, :, None]
+
+
+def display_image(linear, exposure=2.4, *, contrast=1.0, pivot=0.4):
     mapped = np.maximum(linear, 0.0) * exposure
     mapped = mapped / (1.0 + mapped)
+    mapped = luminance_contrast(mapped, contrast, pivot)
     srgb = np.where(mapped <= 0.0031308, mapped * 12.92,
                     1.055 * np.maximum(mapped, 0.0) ** (1.0 / 2.4) - 0.055)
     return Image.fromarray(np.uint8(np.clip(srgb * 255 + 0.5, 0, 255)))
@@ -18,10 +34,13 @@ def display_image(linear, exposure=2.4):
 def save_render(output, linear, stats, exposure, save_linear=False):
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    display_image(linear, exposure).save(output)
+    display = dict(stats.get('display', stats.get('scene', {}).get('config', {}).get('display', {})))
+    display_image(linear, exposure, **display).save(output)
     if save_linear:
         np.save(output.with_suffix(".npy"), linear.astype(np.float32))
-    stats = {**stats, "exposure": exposure, "tone_mapping": "Reinhard, then exact sRGB transfer",
+    tone = ('Reinhard, luminance contrast, then exact sRGB transfer'
+            if display.get('contrast', 1.0) != 1.0 else 'Reinhard, then exact sRGB transfer')
+    stats = {**stats, "exposure": exposure, "tone_mapping": tone, 'display': display,
              "output": str(output.resolve())}
     output.with_suffix(".json").write_text(json.dumps(stats, indent=2, ensure_ascii=False), encoding="utf-8")
 
