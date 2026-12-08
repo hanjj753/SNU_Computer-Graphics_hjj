@@ -38,8 +38,6 @@ class RenderOptions:
     antialias: bool = True
     hard_shadows: bool = False
     absorption: bool = True
-    aperture: float | None = None  # lens radius in scene units
-    focus_distance: float | None = None
 
     def validate(self):
         for name in ("width", "height", "spp", "max_depth", "light_samples"):
@@ -49,10 +47,6 @@ class RenderOptions:
             raise ValueError("max_depth must be at most 64")
         if self.diffuse_bounces < 0:
             raise ValueError("diffuse_bounces cannot be negative")
-        if self.aperture is not None and (not math.isfinite(self.aperture) or self.aperture < 0):
-            raise ValueError("aperture must be a finite nonnegative lens radius")
-        if self.focus_distance is not None and (not math.isfinite(self.focus_distance) or self.focus_distance <= 0):
-            raise ValueError("focus_distance must be positive and finite")
 
 
 @njit(cache=True)
@@ -455,7 +449,7 @@ def trace_path(origin, direction, scene, flags, max_depth, diffuse_limit, light_
     return radiance, ray_count, triangle_tests
 
 
-def camera_buffer(config, options):
+def camera_buffer(config):
     cam = config["camera"]
     eye, target, up = np.array(cam["eye"]), np.array(cam["target"]), np.array(cam["up"])
     forward = target - eye
@@ -463,31 +457,21 @@ def camera_buffer(config, options):
     right = np.cross(forward, up)
     right /= np.linalg.norm(right)
     up = np.cross(right, forward)
-    aperture = options.aperture if options.aperture is not None else cam.get("aperture", 0.0)
-    focus = options.focus_distance if options.focus_distance is not None else cam.get("focus_distance", np.linalg.norm(target - eye))
-    return np.asarray([eye, forward, right, up,
-                       [math.tan(math.radians(cam["fov"]) / 2), aperture, focus]])
+    # Eye, forward, right, up, followed by the pinhole projection scale.
+    return np.concatenate((eye, forward, right, up,
+                           [math.tan(math.radians(cam["fov"]) / 2)]))
 
 
-@njit(cache=True, inline="always")
-def camera_ray(camera, width, height, x, y, jx, jy, lens_u, lens_v):
-    scale = camera[4, 0]
+@njit(cache=True)
+def camera_ray(camera, width, height, x, y, jx, jy):
+    scale = camera[12]
     sx = (2.0 * (x + jx) / width - 1.0) * width / height * scale
     sy = (1.0 - 2.0 * (y + jy) / height) * scale
-    d = normalize((camera[1, 0] + sx * camera[2, 0] + sy * camera[3, 0],
-                   camera[1, 1] + sx * camera[2, 1] + sy * camera[3, 1],
-                   camera[1, 2] + sx * camera[2, 2] + sy * camera[3, 2]))
-    origin = (camera[0, 0], camera[0, 1], camera[0, 2])
-    if camera[4, 1] > 0.0:
-        r, angle = camera[4, 1] * math.sqrt(lens_u), 2.0 * PI * lens_v
-        dx, dy = r * math.cos(angle), r * math.sin(angle)
-        distance = camera[4, 2] / dot(d, camera[1])
-        focus = (origin[0] + d[0] * distance, origin[1] + d[1] * distance, origin[2] + d[2] * distance)
-        origin = (origin[0] + dx * camera[2, 0] + dy * camera[3, 0],
-                  origin[1] + dx * camera[2, 1] + dy * camera[3, 1],
-                  origin[2] + dx * camera[2, 2] + dy * camera[3, 2])
-        d = normalize((focus[0] - origin[0], focus[1] - origin[1], focus[2] - origin[2]))
-    return origin, d
+    direction = normalize((camera[3] + sx * camera[6] + sy * camera[9],
+                           camera[4] + sx * camera[7] + sy * camera[10],
+                           camera[5] + sx * camera[8] + sy * camera[11]))
+    origin = (camera[0], camera[1], camera[2])
+    return origin, direction
 
 
 @njit(cache=True, parallel=True)
@@ -507,9 +491,10 @@ def render_pass(scene, camera, flags, width, height, total_spp, start, stop,
                     jx, jy = a, (radical_inverse(sample) + b) % 1.0
             else:
                 jx, jy = 0.5, 0.5
-            state, lu = random_float(state)
-            state, lv = random_float(state)
-            origin, direction = camera_ray(camera, width, height, x, y, jx, jy, lu, lv)
+            # Retain the established path stream for reproducible render samples.
+            state, _ = random_float(state)
+            state, _ = random_float(state)
+            origin, direction = camera_ray(camera, width, height, x, y, jx, jy)
             color, rays, tests = trace_path(origin, direction, scene, flags, max_depth, diffuse_limit, light_samples, state)
             for c in range(3):
                 image[y, x, c] += color[c]
@@ -521,7 +506,7 @@ def render(scene, config, options, progress=None, pass_spp=8):
     options.validate()
     if pass_spp < 1:
         raise ValueError("pass_spp must be positive")
-    camera = camera_buffer(config, options)
+    camera = camera_buffer(config)
     flags = np.asarray([options.use_bvh, options.shadows, options.reflections, options.refraction,
                         options.indirect, options.textures, options.antialias, options.hard_shadows,
                         options.absorption], dtype=np.int64)

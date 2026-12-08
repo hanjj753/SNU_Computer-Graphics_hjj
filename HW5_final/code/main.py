@@ -1,4 +1,4 @@
-"""Command-line entry point for CPU/CUDA rendering and image commands."""
+"""Command-line entry point for CPU/CUDA rendering."""
 
 import argparse
 import json
@@ -31,8 +31,6 @@ def _common(parser):
     parser.add_argument("--seed", type=int, default=2026)
     parser.add_argument("--config", type=Path, help="scene JSON (default: scene.json next to main.py)")
     parser.add_argument("--exposure", type=float, help="override display exposure")
-    parser.add_argument("--aperture", type=float, help="thin-lens radius, 0 = pinhole")
-    parser.add_argument("--focus-distance", type=float)
     parser.add_argument("--no-bvh", action="store_true")
     parser.add_argument("--no-shadows", action="store_true")
     parser.add_argument("--no-reflections", action="store_true")
@@ -59,16 +57,6 @@ def make_parser():
     single.add_argument("--output", type=Path, help="default: outputs/cornell_<preset>.png")
     single.add_argument("--pass-spp", type=int, default=8, help="samples per progress/checkpoint pass")
     single.add_argument("--checkpoint", action="store_true", help="save a progressive preview after each pass")
-    compare = commands.add_parser("compare", help="render feature ablations and photograph/HW4 comparison")
-    _common(compare)
-    compare.add_argument("--output-dir", type=Path, default=ROOT / "outputs" / "comparison")
-    compare.add_argument("--features", nargs="+", choices=("indirect", "shadows", "reflections", "refraction", "textures", "aa", "absorption", "dof"),
-                         default=["indirect", "shadows", "reflections", "refraction", "textures", "aa"])
-    benchmark = commands.add_parser("benchmark", help="time identical rays with BVH and brute-force traversal")
-    _common(benchmark)
-    benchmark.set_defaults(width=128, height=96, spp=4, max_depth=12, light_samples=1, diffuse_bounces=3)
-    benchmark.add_argument("--repeats", type=int, default=3)
-    benchmark.add_argument("--output-dir", type=Path, default=ROOT / "outputs" / "benchmark")
     gpu = commands.add_parser("cuda-info", help="show CUDA GPU/runtime information without rendering")
     gpu.add_argument("--cuda-device", type=int, default=0)
     return parser
@@ -79,7 +67,7 @@ def options_from_args(args):
     for key in ("width", "height", "spp", "max_depth", "diffuse_bounces", "light_samples"):
         if getattr(args, key) is not None:
             values[key] = getattr(args, key)
-    options = RenderOptions(**values, seed=args.seed, aperture=args.aperture, focus_distance=args.focus_distance)
+    options = RenderOptions(**values, seed=args.seed)
     for option, flag in (("use_bvh", "no_bvh"), ("shadows", "no_shadows"), ("reflections", "no_reflections"),
                          ("refraction", "no_refraction"), ("indirect", "no_indirect"), ("textures", "no_textures"),
                          ("antialias", "no_aa"), ("absorption", "no_absorption")):
@@ -110,35 +98,25 @@ def main(argv=None):
             set_num_threads(args.threads)
         if args.exposure is not None and (args.exposure <= 0 or not math.isfinite(args.exposure)):
             raise ValueError("exposure must be positive and finite")
-        if args.command == "render" and args.pass_spp < 1:
+        if args.pass_spp < 1:
             raise ValueError("pass-spp must be positive")
-        if args.command == "render" and (args.cuda_device < 0 or args.cuda_tile_pixels < 1):
+        if args.cuda_device < 0 or args.cuda_tile_pixels < 1:
             raise ValueError("cuda-device must be nonnegative and cuda-tile-pixels must be positive")
-        if args.command == "benchmark" and args.repeats < 1:
-            raise ValueError("repeats must be positive")
         if not args.quiet:
             print("Loading standalone HW5 scene and building SAH BVH...", flush=True)
         scene, config, scene_stats = load_scene(args.config)
         exposure = args.exposure if args.exposure is not None else config["exposure"]
         if not args.quiet:
-            backend = "CUDA" if args.command == "render" and args.device == "cuda" else f"{get_num_threads()} CPU threads"
+            backend = "CUDA" if args.device == "cuda" else f"{get_num_threads()} CPU threads"
             print(f"{scene_stats['triangles']:,} triangles, {scene_stats['bvh_nodes']:,} BVH nodes, "
                   f"{backend}; first run includes JIT compilation.", flush=True)
-        if args.command != "render":
-            from experiments import benchmark, compare
-            if args.command == "benchmark":
-                benchmark(scene, config, scene_stats, options, args.output_dir, exposure, args.repeats, args.save_linear)
-            else:
-                compare(scene, config, scene_stats, options, args.output_dir, exposure, args.features, args.save_linear)
-            return 0
-
         def progress(done, total, linear, elapsed):
             if not args.quiet:
                 print(f"  {done:4d}/{total} spp  {elapsed:7.1f}s", flush=True)
             if args.checkpoint:
                 from image_io import display_image
                 args.output.parent.mkdir(parents=True, exist_ok=True)
-                display_image(linear, exposure, **config.get('display', {})).save(args.output.with_stem(args.output.stem + "_progress"))
+                display_image(linear, exposure).save(args.output.with_stem(args.output.stem + "_progress"))
 
         if args.device == "cuda":
             from cuda_backend import render_cuda

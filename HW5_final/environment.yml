@@ -10,4 +10,3 @@ dependencies:
       - numba==0.68.1
       - "numba-cuda[cu12]==0.30.4"
       - numpy==2.5.4
-      - pyglet==2.1.16

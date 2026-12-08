@@ -104,7 +104,7 @@ def upload_scene(scene, precision="float32"):
 
 def render_cuda(scene, config, options, progress=None, pass_spp=8, *,
                 precision="float32", device_index=0, threads_per_block=64,
-                tile_pixels=16384, samples_per_launch=8, camera_override=None):
+                tile_pixels=16384, samples_per_launch=8):
     options.validate()
     if precision not in ("float32", "float64"):
         raise ValueError("CUDA precision must be float32 or float64")
@@ -135,10 +135,7 @@ def render_cuda(scene, config, options, progress=None, pass_spp=8, *,
         raise ValueError("Insufficient free GPU memory for image and bounded path stacks; reduce resolution or CUDA tile size")
     started = time.perf_counter()
     dscene = upload_scene(scene, precision)
-    camera = np.ascontiguousarray(camera_buffer(config, options) if camera_override is None
-                                 else camera_override, dtype=dtype)
-    if camera.shape != (5, 3) or not np.isfinite(camera).all():
-        raise ValueError("CUDA camera must be a finite 5x3 camera buffer")
+    camera = np.ascontiguousarray(camera_buffer(config), dtype=dtype)
     flags = np.asarray([options.use_bvh, options.shadows, options.reflections, options.refraction,
                         options.indirect, options.textures, options.antialias, options.hard_shadows,
                         options.absorption], dtype=np.int64)
@@ -147,8 +144,8 @@ def render_cuda(scene, config, options, progress=None, pass_spp=8, *,
     dcounters = cuda.to_device(np.zeros((pixels, 2), dtype=np.int64))
     cuda.synchronize()
     transfer_seconds = time.perf_counter() - started
-    from cuda_kernels import build_kernels
-    kernel, _, _ = build_kernels(precision)
+    from cuda_kernels import build_kernel
+    kernel = build_kernel(precision)
     warm_started = time.perf_counter()
     scratch = cuda.to_device(np.zeros((1, 1, 3), dtype=np.float64))
     scratch_counts = cuda.to_device(np.zeros((1, 2), dtype=np.int64))
@@ -199,6 +196,4 @@ def render_cuda(scene, config, options, progress=None, pass_spp=8, *,
              "rays": int(counters[:, 0].sum()), "triangle_tests": int(counters[:, 1].sum()),
              "linear_mean": linear.mean(axis=(0, 1)).tolist(), "linear_max": float(linear.max()),
              "rays_per_second": int(counters[:, 0].sum()) / max(render_seconds, 1e-12)}
-    if camera_override is not None:
-        stats["camera_override"] = camera.tolist()
     return linear, stats

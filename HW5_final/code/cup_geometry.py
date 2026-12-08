@@ -14,11 +14,8 @@ LIP_RAISE = 0.005       # 기존 바깥쪽 입구 높이보다 0.5 mm 위.
 class CupMesh:
     positions: list
     normals: list
-    rim_base_y: float
-    center: tuple
     outer_profile: tuple
     inner_profile: tuple
-    base_thickness: float
 
     def wall_thickness(self, y):
         """입구 띠를 제외한 실제 내벽·외벽 반지름의 차이."""
@@ -76,6 +73,6 @@ def build_cup_mesh(positions):
             if rb>0: triangle(ai,bi,bj)
             if ra>0: triangle(ai,bj,aj)
 
-    return CupMesh(result_positions,result_normals,base,(cx,cz),
+    return CupMesh(result_positions,result_normals,
                    ((bottom,r_bottom),(base,body_radius)),
-                   ((inner_bottom,r_inner_bottom),(base,inner_base)),inner_bottom-bottom)
+                   ((inner_bottom,r_inner_bottom),(base,inner_base)))

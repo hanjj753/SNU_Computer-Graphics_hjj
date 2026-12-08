@@ -11,7 +11,7 @@ from sampling import cross, dot, normalize
 
 @njit(cache=True, inline='always')
 def interface_roughness(material):
-    return material[17] if len(material) > 17 else 0.0
+    return material[17]
 
 
 @njit(cache=True)

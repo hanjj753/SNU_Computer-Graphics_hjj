@@ -218,18 +218,7 @@ def validate_config(config):
         raise ValueError("Camera eye/target must differ and up must not be parallel to the view")
     if not 0 < camera["fov"] < 179:
         raise ValueError("camera.fov must be between 0 and 179 degrees")
-    if not math.isfinite(camera.get("aperture", 0)) or camera.get("aperture", 0) < 0:
-        raise ValueError("camera.aperture must be a finite nonnegative lens radius")
-    if not math.isfinite(camera.get("focus_distance", 1)) or camera.get("focus_distance", 1) <= 0:
-        raise ValueError("camera.focus_distance must be positive and finite")
     vector(light["center"], "light.center")
-    display = config.get('display', {})
-    if set(display) - {'contrast', 'pivot'}:
-        raise ValueError('Unknown display setting')
-    if not math.isfinite(display.get('contrast', 1.0)) or display.get('contrast', 1.0) <= 0:
-        raise ValueError('display.contrast must be positive and finite')
-    if not math.isfinite(display.get('pivot', .4)) or not 0 < display.get('pivot', .4) < 1:
-        raise ValueError('display.pivot must be inside (0,1)')
     geometry = config.get('geometry', {})
     if set(geometry) - {'water_contact', 'box_logo_bulge', 'meniscus_height', 'meniscus_width', 'meniscus_profile'}:
         raise ValueError('Unknown geometry setting')
@@ -272,16 +261,10 @@ def validate_config(config):
             raise ValueError(f'{name}.lower_tint must be inside [0,1]')
 
 
-def load_scene(config_path=None, *, config=None):
+def load_scene(config_path=None):
     started = time.perf_counter()
-    if config_path is not None and config is not None:
-        raise ValueError("Use either a scene config path or a config dictionary")
-    if config is None:
-        config_path = Path(config_path) if config_path else ROOT / "scene.json"
-        config = json.loads(config_path.read_text(encoding="utf-8"))
-    else:
-        # Saved renders retain their own scene, even after scene.json is edited.
-        config = json.loads(json.dumps(config))
+    config_path = Path(config_path) if config_path else ROOT / "scene.json"
+    config = json.loads(config_path.read_text(encoding="utf-8"))
     validate_config(config)
     source = load_obj(ROOT / "assets" / "models" / "cornell_scene.obj")
     config_mats = config["materials"]

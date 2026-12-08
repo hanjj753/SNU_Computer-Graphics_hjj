@@ -13,8 +13,7 @@ ISOTROPIC_PDF = 1.0 / (4.0 * math.pi)
 
 @njit(cache=True, inline="always")
 def scattering_coefficient(material):
-    # Older diagnostic buffers contain just the original 15 columns.
-    return material[15] if len(material) > 15 else 0.0
+    return material[15]
 
 
 @njit(cache=True, inline="always")
@@ -39,7 +38,7 @@ def shell_connection_distance(material, distance, outside_cosine):
     The shell thickness is derived from the cup geometry. This correction is
     only used for direct light sampled from a scattering event, not camera rays.
     """
-    thickness = material[16] if len(material) > 16 else 0.0
+    thickness = material[16]
     if thickness <= 0.0:
         return distance
     cosine = min(1.0, max(0.0, abs(outside_cosine)))
