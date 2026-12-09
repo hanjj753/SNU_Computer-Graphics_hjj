@@ -1,0 +1,308 @@
+{
+  "schemaVersion": "presentation-finalization.v1",
+  "finalSha256": "94426048f787af97a94a53eeda8f13828e6d1b668a31c4a0cc9688b6b4b0b010",
+  "byteCount": 17736664,
+  "packageIntegrity": {
+    "chart_count": 2,
+    "claim_boundary": "Structural package checks only; no slide text, notes, formulas, chart values, or native PowerPoint execution were inspected.",
+    "finding_count": 0,
+    "findings": [],
+    "notes_parts_skipped": 13,
+    "relationship_part_count": 44,
+    "slide_count": 13,
+    "status": "pass",
+    "exitCode": 0,
+    "findingCount": 0,
+    "warnings": []
+  },
+  "presentationLayout": {
+    "finding_count": 0,
+    "findings": [],
+    "font_policy": {
+      "chart_workbook_text_uses": {
+        "ppt/embeddings/chart-data-snapshot-001.xlsx": 9,
+        "ppt/embeddings/chart-data-snapshot-002.xlsx": 9
+      },
+      "checked_text_script_count": 221,
+      "native_font_rendering_verified": false,
+      "observed_font_families": [
+        "NanumGothic"
+      ],
+      "observed_font_use_counts": {
+        "NanumGothic": 221
+      },
+      "passed": true,
+      "performed": true,
+      "primary_font_families": [
+        "NanumGothic"
+      ],
+      "size_grid": {
+        "increment_pt": 0.5,
+        "nonconforming_uses": 0,
+        "passed": true,
+        "preserved_source_uses": 0
+      }
+    },
+    "semantic_headings_checked_by_slide": {
+      "1": 2,
+      "2": 3,
+      "3": 3,
+      "4": 1,
+      "5": 1,
+      "6": 3,
+      "7": 2,
+      "8": 3,
+      "9": 1,
+      "10": 2,
+      "11": 1,
+      "12": 3,
+      "13": 1
+    },
+    "slide_count": 13,
+    "slide_size_in": [
+      13.3333,
+      7.5
+    ],
+    "speaker_notes_slides_checked": 13,
+    "subtitle_rules": {
+      "checked_slides": 13,
+      "matched_rules": [],
+      "passed": true,
+      "performed": true,
+      "template_sha256": null
+    },
+    "warning_count": 0,
+    "warnings": [],
+    "exitCode": 0,
+    "findingCount": 0,
+    "fontPolicy": {
+      "chart_workbook_text_uses": {
+        "ppt/embeddings/chart-data-snapshot-001.xlsx": 9,
+        "ppt/embeddings/chart-data-snapshot-002.xlsx": 9
+      },
+      "checked_text_script_count": 221,
+      "native_font_rendering_verified": false,
+      "observed_font_families": [
+        "NanumGothic"
+      ],
+      "observed_font_use_counts": {
+        "NanumGothic": 221
+      },
+      "passed": true,
+      "performed": true,
+      "primary_font_families": [
+        "NanumGothic"
+      ],
+      "size_grid": {
+        "increment_pt": 0.5,
+        "nonconforming_uses": 0,
+        "passed": true,
+        "preserved_source_uses": 0
+      }
+    }
+  },
+  "fontSelection": {
+    "basis": "reference",
+    "approvedFamilies": [
+      "NanumGothic"
+    ],
+    "scriptFonts": {},
+    "userRequestQuoteSha256": null,
+    "referenceSha256": "798909fcb92165a9f7bc2d2f76e1ebc87672c1e2d0a48125903423ee89290bcf",
+    "referenceFontsVerifiedInEncodedText": true,
+    "chart_workbook_text_uses": {
+      "ppt/embeddings/chart-data-snapshot-001.xlsx": 9,
+      "ppt/embeddings/chart-data-snapshot-002.xlsx": 9
+    },
+    "checked_text_script_count": 221,
+    "native_font_rendering_verified": false,
+    "observed_font_families": [
+      "NanumGothic"
+    ],
+    "observed_font_use_counts": {
+      "NanumGothic": 221
+    },
+    "passed": true,
+    "performed": true,
+    "primary_font_families": [
+      "NanumGothic"
+    ],
+    "size_grid": {
+      "increment_pt": 0.5,
+      "nonconforming_uses": 0,
+      "passed": true,
+      "preserved_source_uses": 0
+    }
+  },
+  "firstPartyImport": {
+    "performed": true,
+    "passed": true,
+    "slideCount": 13,
+    "sha256": "94426048f787af97a94a53eeda8f13828e6d1b668a31c4a0cc9688b6b4b0b010",
+    "runtimeNodeModules": "C:/Users/Han/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules",
+    "nodeExecutable": "C:\\Users\\Han\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe"
+  },
+  "nativeTableArithmetic": {
+    "performed": true,
+    "checked_column_count": 0,
+    "checks": [],
+    "claim_boundary": "Displayed-value arithmetic with rounding tolerance; not source-data verification.",
+    "eligible_table_count": 0,
+    "finding_count": 0,
+    "findings": [],
+    "native_table_count": 0,
+    "passed": true,
+    "schema_version": "presentation-native-table-arithmetic.v1",
+    "skipped_tables": [],
+    "slide_count": 13,
+    "warning_count": 0,
+    "warnings": []
+  },
+  "nativeChartTitles": {
+    "performed": true,
+    "checks": [
+      {
+        "chart": 1,
+        "slide": 11,
+        "status": "absent"
+      },
+      {
+        "chart": 2,
+        "slide": 11,
+        "status": "absent"
+      }
+    ],
+    "finding_count": 0,
+    "findings": [],
+    "native_chart_count": 2,
+    "native_powerpoint_verified": false,
+    "passed": true,
+    "presentation_sha256": "94426048f787af97a94a53eeda8f13828e6d1b668a31c4a0cc9688b6b4b0b010",
+    "review_items": [],
+    "schema_version": "presentation-native-chart-titles.v1",
+    "slide_count": 13,
+    "source_text_emitted": false,
+    "unresolved_linked_title_count": 0
+  },
+  "sourceDerivedPolicyFlags": [
+    "--expected-slide-size-emu",
+    "12192000,6858000",
+    "--validate-bullet-geometry",
+    "--cover-role",
+    "cover",
+    "--require-semantic-heading-punctuation",
+    "--approved-font-family",
+    "NanumGothic",
+    "--check-subtitle-rules"
+  ],
+  "nativeChartValidation": {
+    "detectedOwnerSlides": [
+      11
+    ],
+    "detectedChartCount": 2,
+    "targetApplication": "portable",
+    "sourceChartOwnersExplicitlyDeclared": true,
+    "validatorRan": true,
+    "passed": true
+  },
+  "nativeQuantitativeCharts": {
+    "report": {
+      "claim_boundary": "OOXML/workbook structural validation only; source provenance and native PowerPoint opening remain separate checks.",
+      "expected_quantitative_chart_slides": [
+        11
+      ],
+      "failed_slide_count": 0,
+      "failed_slides": [],
+      "formal_human_reviewed": false,
+      "native_application_open_verified": false,
+      "package_sha256": "94426048f787af97a94a53eeda8f13828e6d1b668a31c4a0cc9688b6b4b0b010",
+      "passed": true,
+      "results": [
+        {
+          "approved_source_figure_exception": false,
+          "charts": [
+            {
+              "cache_reference_ranges_verified": true,
+              "embedded_workbook_count": 1,
+              "embedded_workbook_sheet_count": 1,
+              "native_chart_types": [
+                "barChart"
+              ],
+              "numeric_cache_point_count": 2,
+              "series_formula_count": 2,
+              "workbook_numeric_cell_count": 2
+            },
+            {
+              "cache_reference_ranges_verified": true,
+              "embedded_workbook_count": 1,
+              "embedded_workbook_sheet_count": 1,
+              "native_chart_types": [
+                "barChart"
+              ],
+              "numeric_cache_point_count": 2,
+              "series_formula_count": 2,
+              "workbook_numeric_cell_count": 2
+            }
+          ],
+          "failure_codes": [],
+          "native_chart_count": 2,
+          "raster_picture_count": 0,
+          "required_native_chart_count": 1,
+          "slide_number": 11,
+          "status": "passed"
+        }
+      ],
+      "schema_version": "owner-private.quantitative-chart-native-gate.v1",
+      "slide_count": 13,
+      "source_attachments_accessed": false,
+      "validated_slide_count": 1
+    },
+    "exitCode": 0,
+    "validatedSlideCount": 1,
+    "requiredOwnerSlides": [
+      11
+    ],
+    "approvedSourceFigureExceptionSlides": []
+  },
+  "chartDataPackaging": {
+    "conversion": "chart_data_snapshot",
+    "converted_chart_count": 2,
+    "converted_charts": [
+      {
+        "chart_part": "ppt/charts/chart1.xml",
+        "owner_slide": 11,
+        "point_count": 2,
+        "series_count": 1,
+        "source_note": "HW5 Report_2024-10189-한재준_수정4.pdf, p.10. 개발 중 소형 장면의 3회 렌더 시간 중앙값, 단위 초. 각 차트의 조건은 해당 슬라이드 발표자 노트에 기록.",
+        "workbook_part": "ppt/embeddings/chart-data-snapshot-001.xlsx"
+      },
+      {
+        "chart_part": "ppt/charts/chart2.xml",
+        "owner_slide": 11,
+        "point_count": 2,
+        "series_count": 1,
+        "source_note": "HW5 Report_2024-10189-한재준_수정4.pdf, p.10. 개발 중 소형 장면의 3회 렌더 시간 중앙값, 단위 초. 각 차트의 조건은 해당 슬라이드 발표자 노트에 기록.",
+        "workbook_part": "ppt/embeddings/chart-data-snapshot-002.xlsx"
+      }
+    ],
+    "detected_chart_owner_slides": [
+      11
+    ],
+    "experimental": true,
+    "input_sha256": "a246b6ebcdbcaa0bd00694877f3f8a8c4ed6d40ad660b032af25a79ed3be1c34",
+    "new_formulas_describe_snapshot_only": true,
+    "output_bytes": 17736664,
+    "output_sha256": "94426048f787af97a94a53eeda8f13828e6d1b668a31c4a0cc9688b6b4b0b010",
+    "portable_chart_validation_passed": true,
+    "portable_validated_owner_slides": [
+      11
+    ],
+    "preserved_existing_workbook_chart_count": 0,
+    "preserved_existing_workbook_charts": [],
+    "schema_version": "experimental.literal-chart-workbook-snapshot.v1",
+    "source_formula_required_slides": [],
+    "source_formulas_preserved": false,
+    "source_workbook_preserved": false,
+    "source_workbook_required_slides": []
+  }
+}

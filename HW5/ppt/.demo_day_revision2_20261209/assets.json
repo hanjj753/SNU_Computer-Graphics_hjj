@@ -1,0 +1,1052 @@
+{
+  "real_overview": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_build_20261209\\assets\\real_overview.png",
+    "width": 2229,
+    "height": 2167,
+    "source": "HW5\\code\\pictures\\Cornell Box.jpg",
+    "crop": [
+      0.25,
+      0.23,
+      0.79,
+      0.93
+    ]
+  },
+  "real_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_build_20261209\\assets\\real_cup.png",
+    "width": 867,
+    "height": 867,
+    "source": "HW5\\code\\pictures\\Cornell Box.jpg",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  },
+  "real_ceiling": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_build_20261209\\assets\\real_ceiling.png",
+    "width": 1858,
+    "height": 496,
+    "source": "HW5\\code\\pictures\\Cornell Box.jpg",
+    "crop": [
+      0.285,
+      0.295,
+      0.735,
+      0.455
+    ]
+  },
+  "hw4_overview": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_build_20261209\\assets\\hw4_overview.png",
+    "width": 518,
+    "height": 504,
+    "source": "HW5\\code\\pictures\\HW4_render.png",
+    "crop": [
+      0.25,
+      0.23,
+      0.79,
+      0.93
+    ]
+  },
+  "hw5_overview": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_build_20261209\\assets\\hw5_overview.png",
+    "width": 1382,
+    "height": 1344,
+    "source": "HW5\\code\\outputs\\rendered_cornell_box.png",
+    "crop": [
+      0.25,
+      0.23,
+      0.79,
+      0.93
+    ]
+  },
+  "hw5_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_build_20261209\\assets\\hw5_cup.png",
+    "width": 538,
+    "height": 537,
+    "source": "HW5\\code\\outputs\\rendered_cornell_box.png",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  },
+  "hw5_ceiling": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_build_20261209\\assets\\hw5_ceiling.png",
+    "width": 1152,
+    "height": 308,
+    "source": "HW5\\code\\outputs\\rendered_cornell_box.png",
+    "crop": [
+      0.285,
+      0.295,
+      0.735,
+      0.455
+    ]
+  },
+  "spp_16": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_build_20261209\\assets\\spp_16.png",
+    "width": 480,
+    "height": 360,
+    "source": "HW5\\ppt\\.demo_day_build_20261209\\assets\\archived_figure_07.png"
+  },
+  "spp_128": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_build_20261209\\assets\\spp_128.png",
+    "width": 480,
+    "height": 360,
+    "source": "HW5\\ppt\\.demo_day_build_20261209\\assets\\archived_figure_07.png"
+  },
+  "spp_1024": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_build_20261209\\assets\\spp_1024.png",
+    "width": 480,
+    "height": 360,
+    "source": "HW5\\ppt\\.demo_day_build_20261209\\assets\\archived_figure_07.png"
+  },
+  "hw4_baseline": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_baseline.png",
+    "width": 518,
+    "height": 504,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\baseline.png",
+    "crop": [
+      0.25,
+      0.23,
+      0.79,
+      0.93
+    ]
+  },
+  "hw4_baseline_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_baseline_cup.png",
+    "width": 202,
+    "height": 201,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\baseline.png",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  },
+  "hw4_baseline_ceiling": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_baseline_ceiling.png",
+    "width": 432,
+    "height": 116,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\baseline.png",
+    "crop": [
+      0.285,
+      0.295,
+      0.735,
+      0.455
+    ]
+  },
+  "hw4_baseline_shadow": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_baseline_shadow.png",
+    "width": 365,
+    "height": 151,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\baseline.png",
+    "crop": [
+      0.32,
+      0.73,
+      0.7,
+      0.94
+    ]
+  },
+  "hw4_baseline_box": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_baseline_box.png",
+    "width": 197,
+    "height": 180,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\baseline.png",
+    "crop": [
+      0.445,
+      0.43,
+      0.65,
+      0.68
+    ]
+  },
+  "hw4_indirect_off": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_indirect_off.png",
+    "width": 518,
+    "height": 504,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\indirect_off.png",
+    "crop": [
+      0.25,
+      0.23,
+      0.79,
+      0.93
+    ]
+  },
+  "hw4_indirect_off_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_indirect_off_cup.png",
+    "width": 202,
+    "height": 201,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\indirect_off.png",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  },
+  "hw4_indirect_off_ceiling": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_indirect_off_ceiling.png",
+    "width": 432,
+    "height": 116,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\indirect_off.png",
+    "crop": [
+      0.285,
+      0.295,
+      0.735,
+      0.455
+    ]
+  },
+  "hw4_indirect_off_shadow": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_indirect_off_shadow.png",
+    "width": 365,
+    "height": 151,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\indirect_off.png",
+    "crop": [
+      0.32,
+      0.73,
+      0.7,
+      0.94
+    ]
+  },
+  "hw4_indirect_off_box": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_indirect_off_box.png",
+    "width": 197,
+    "height": 180,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\indirect_off.png",
+    "crop": [
+      0.445,
+      0.43,
+      0.65,
+      0.68
+    ]
+  },
+  "hw4_planar_off": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_planar_off.png",
+    "width": 518,
+    "height": 504,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\planar_off.png",
+    "crop": [
+      0.25,
+      0.23,
+      0.79,
+      0.93
+    ]
+  },
+  "hw4_planar_off_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_planar_off_cup.png",
+    "width": 202,
+    "height": 201,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\planar_off.png",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  },
+  "hw4_planar_off_ceiling": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_planar_off_ceiling.png",
+    "width": 432,
+    "height": 116,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\planar_off.png",
+    "crop": [
+      0.285,
+      0.295,
+      0.735,
+      0.455
+    ]
+  },
+  "hw4_planar_off_shadow": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_planar_off_shadow.png",
+    "width": 365,
+    "height": 151,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\planar_off.png",
+    "crop": [
+      0.32,
+      0.73,
+      0.7,
+      0.94
+    ]
+  },
+  "hw4_planar_off_box": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_planar_off_box.png",
+    "width": 197,
+    "height": 180,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\planar_off.png",
+    "crop": [
+      0.445,
+      0.43,
+      0.65,
+      0.68
+    ]
+  },
+  "hw4_refraction_off": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_refraction_off.png",
+    "width": 518,
+    "height": 504,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\refraction_off.png",
+    "crop": [
+      0.25,
+      0.23,
+      0.79,
+      0.93
+    ]
+  },
+  "hw4_refraction_off_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_refraction_off_cup.png",
+    "width": 202,
+    "height": 201,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\refraction_off.png",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  },
+  "hw4_refraction_off_ceiling": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_refraction_off_ceiling.png",
+    "width": 432,
+    "height": 116,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\refraction_off.png",
+    "crop": [
+      0.285,
+      0.295,
+      0.735,
+      0.455
+    ]
+  },
+  "hw4_refraction_off_shadow": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_refraction_off_shadow.png",
+    "width": 365,
+    "height": 151,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\refraction_off.png",
+    "crop": [
+      0.32,
+      0.73,
+      0.7,
+      0.94
+    ]
+  },
+  "hw4_refraction_off_box": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_refraction_off_box.png",
+    "width": 197,
+    "height": 180,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\refraction_off.png",
+    "crop": [
+      0.445,
+      0.43,
+      0.65,
+      0.68
+    ]
+  },
+  "hw4_shadows_off": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_shadows_off.png",
+    "width": 518,
+    "height": 504,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\shadows_off.png",
+    "crop": [
+      0.25,
+      0.23,
+      0.79,
+      0.93
+    ]
+  },
+  "hw4_shadows_off_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_shadows_off_cup.png",
+    "width": 202,
+    "height": 201,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\shadows_off.png",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  },
+  "hw4_shadows_off_ceiling": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_shadows_off_ceiling.png",
+    "width": 432,
+    "height": 116,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\shadows_off.png",
+    "crop": [
+      0.285,
+      0.295,
+      0.735,
+      0.455
+    ]
+  },
+  "hw4_shadows_off_shadow": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_shadows_off_shadow.png",
+    "width": 365,
+    "height": 151,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\shadows_off.png",
+    "crop": [
+      0.32,
+      0.73,
+      0.7,
+      0.94
+    ]
+  },
+  "hw4_shadows_off_box": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_shadows_off_box.png",
+    "width": 197,
+    "height": 180,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\shadows_off.png",
+    "crop": [
+      0.445,
+      0.43,
+      0.65,
+      0.68
+    ]
+  },
+  "hw4_transmission_off": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_transmission_off.png",
+    "width": 518,
+    "height": 504,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\transmission_off.png",
+    "crop": [
+      0.25,
+      0.23,
+      0.79,
+      0.93
+    ]
+  },
+  "hw4_transmission_off_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_transmission_off_cup.png",
+    "width": 202,
+    "height": 201,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\transmission_off.png",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  },
+  "hw4_transmission_off_ceiling": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_transmission_off_ceiling.png",
+    "width": 432,
+    "height": 116,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\transmission_off.png",
+    "crop": [
+      0.285,
+      0.295,
+      0.735,
+      0.455
+    ]
+  },
+  "hw4_transmission_off_shadow": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_transmission_off_shadow.png",
+    "width": 365,
+    "height": 151,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\transmission_off.png",
+    "crop": [
+      0.32,
+      0.73,
+      0.7,
+      0.94
+    ]
+  },
+  "hw4_transmission_off_box": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw4_transmission_off_box.png",
+    "width": 197,
+    "height": 180,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw4\\transmission_off.png",
+    "crop": [
+      0.445,
+      0.43,
+      0.65,
+      0.68
+    ]
+  },
+  "hw5_aa_off": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_aa_off.png",
+    "width": 173,
+    "height": 168,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\aa_off.png",
+    "crop": [
+      0.25,
+      0.23,
+      0.79,
+      0.93
+    ]
+  },
+  "hw5_aa_off_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_aa_off_cup.png",
+    "width": 68,
+    "height": 67,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\aa_off.png",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  },
+  "hw5_aa_off_ceiling": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_aa_off_ceiling.png",
+    "width": 144,
+    "height": 38,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\aa_off.png",
+    "crop": [
+      0.285,
+      0.295,
+      0.735,
+      0.455
+    ]
+  },
+  "hw5_aa_off_shadow": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_aa_off_shadow.png",
+    "width": 122,
+    "height": 51,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\aa_off.png",
+    "crop": [
+      0.32,
+      0.73,
+      0.7,
+      0.94
+    ]
+  },
+  "hw5_aa_off_box": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_aa_off_box.png",
+    "width": 66,
+    "height": 60,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\aa_off.png",
+    "crop": [
+      0.445,
+      0.43,
+      0.65,
+      0.68
+    ]
+  },
+  "hw5_absorption_off": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_absorption_off.png",
+    "width": 173,
+    "height": 168,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\absorption_off.png",
+    "crop": [
+      0.25,
+      0.23,
+      0.79,
+      0.93
+    ]
+  },
+  "hw5_absorption_off_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_absorption_off_cup.png",
+    "width": 68,
+    "height": 67,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\absorption_off.png",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  },
+  "hw5_absorption_off_ceiling": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_absorption_off_ceiling.png",
+    "width": 144,
+    "height": 38,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\absorption_off.png",
+    "crop": [
+      0.285,
+      0.295,
+      0.735,
+      0.455
+    ]
+  },
+  "hw5_absorption_off_shadow": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_absorption_off_shadow.png",
+    "width": 122,
+    "height": 51,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\absorption_off.png",
+    "crop": [
+      0.32,
+      0.73,
+      0.7,
+      0.94
+    ]
+  },
+  "hw5_absorption_off_box": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_absorption_off_box.png",
+    "width": 66,
+    "height": 60,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\absorption_off.png",
+    "crop": [
+      0.445,
+      0.43,
+      0.65,
+      0.68
+    ]
+  },
+  "hw5_baseline": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_baseline.png",
+    "width": 173,
+    "height": 168,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\baseline.png",
+    "crop": [
+      0.25,
+      0.23,
+      0.79,
+      0.93
+    ]
+  },
+  "hw5_baseline_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_baseline_cup.png",
+    "width": 68,
+    "height": 67,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\baseline.png",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  },
+  "hw5_baseline_ceiling": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_baseline_ceiling.png",
+    "width": 144,
+    "height": 38,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\baseline.png",
+    "crop": [
+      0.285,
+      0.295,
+      0.735,
+      0.455
+    ]
+  },
+  "hw5_baseline_shadow": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_baseline_shadow.png",
+    "width": 122,
+    "height": 51,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\baseline.png",
+    "crop": [
+      0.32,
+      0.73,
+      0.7,
+      0.94
+    ]
+  },
+  "hw5_baseline_box": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_baseline_box.png",
+    "width": 66,
+    "height": 60,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\baseline.png",
+    "crop": [
+      0.445,
+      0.43,
+      0.65,
+      0.68
+    ]
+  },
+  "hw5_hard_shadow": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_hard_shadow.png",
+    "width": 173,
+    "height": 168,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\hard_shadow.png",
+    "crop": [
+      0.25,
+      0.23,
+      0.79,
+      0.93
+    ]
+  },
+  "hw5_hard_shadow_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_hard_shadow_cup.png",
+    "width": 68,
+    "height": 67,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\hard_shadow.png",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  },
+  "hw5_hard_shadow_ceiling": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_hard_shadow_ceiling.png",
+    "width": 144,
+    "height": 38,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\hard_shadow.png",
+    "crop": [
+      0.285,
+      0.295,
+      0.735,
+      0.455
+    ]
+  },
+  "hw5_hard_shadow_shadow": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_hard_shadow_shadow.png",
+    "width": 122,
+    "height": 51,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\hard_shadow.png",
+    "crop": [
+      0.32,
+      0.73,
+      0.7,
+      0.94
+    ]
+  },
+  "hw5_hard_shadow_box": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_hard_shadow_box.png",
+    "width": 66,
+    "height": 60,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\hard_shadow.png",
+    "crop": [
+      0.445,
+      0.43,
+      0.65,
+      0.68
+    ]
+  },
+  "hw5_indirect_off": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_indirect_off.png",
+    "width": 173,
+    "height": 168,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\indirect_off.png",
+    "crop": [
+      0.25,
+      0.23,
+      0.79,
+      0.93
+    ]
+  },
+  "hw5_indirect_off_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_indirect_off_cup.png",
+    "width": 68,
+    "height": 67,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\indirect_off.png",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  },
+  "hw5_indirect_off_ceiling": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_indirect_off_ceiling.png",
+    "width": 144,
+    "height": 38,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\indirect_off.png",
+    "crop": [
+      0.285,
+      0.295,
+      0.735,
+      0.455
+    ]
+  },
+  "hw5_indirect_off_shadow": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_indirect_off_shadow.png",
+    "width": 122,
+    "height": 51,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\indirect_off.png",
+    "crop": [
+      0.32,
+      0.73,
+      0.7,
+      0.94
+    ]
+  },
+  "hw5_indirect_off_box": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_indirect_off_box.png",
+    "width": 66,
+    "height": 60,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\indirect_off.png",
+    "crop": [
+      0.445,
+      0.43,
+      0.65,
+      0.68
+    ]
+  },
+  "hw5_reflection_off": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_reflection_off.png",
+    "width": 173,
+    "height": 168,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\reflection_off.png",
+    "crop": [
+      0.25,
+      0.23,
+      0.79,
+      0.93
+    ]
+  },
+  "hw5_reflection_off_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_reflection_off_cup.png",
+    "width": 68,
+    "height": 67,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\reflection_off.png",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  },
+  "hw5_reflection_off_ceiling": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_reflection_off_ceiling.png",
+    "width": 144,
+    "height": 38,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\reflection_off.png",
+    "crop": [
+      0.285,
+      0.295,
+      0.735,
+      0.455
+    ]
+  },
+  "hw5_reflection_off_shadow": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_reflection_off_shadow.png",
+    "width": 122,
+    "height": 51,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\reflection_off.png",
+    "crop": [
+      0.32,
+      0.73,
+      0.7,
+      0.94
+    ]
+  },
+  "hw5_reflection_off_box": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_reflection_off_box.png",
+    "width": 66,
+    "height": 60,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\reflection_off.png",
+    "crop": [
+      0.445,
+      0.43,
+      0.65,
+      0.68
+    ]
+  },
+  "hw5_refraction_off": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_refraction_off.png",
+    "width": 173,
+    "height": 168,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\refraction_off.png",
+    "crop": [
+      0.25,
+      0.23,
+      0.79,
+      0.93
+    ]
+  },
+  "hw5_refraction_off_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_refraction_off_cup.png",
+    "width": 68,
+    "height": 67,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\refraction_off.png",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  },
+  "hw5_refraction_off_ceiling": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_refraction_off_ceiling.png",
+    "width": 144,
+    "height": 38,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\refraction_off.png",
+    "crop": [
+      0.285,
+      0.295,
+      0.735,
+      0.455
+    ]
+  },
+  "hw5_refraction_off_shadow": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_refraction_off_shadow.png",
+    "width": 122,
+    "height": 51,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\refraction_off.png",
+    "crop": [
+      0.32,
+      0.73,
+      0.7,
+      0.94
+    ]
+  },
+  "hw5_refraction_off_box": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_refraction_off_box.png",
+    "width": 66,
+    "height": 60,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\refraction_off.png",
+    "crop": [
+      0.445,
+      0.43,
+      0.65,
+      0.68
+    ]
+  },
+  "hw5_scattering_off": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_scattering_off.png",
+    "width": 173,
+    "height": 168,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\scattering_off.png",
+    "crop": [
+      0.25,
+      0.23,
+      0.79,
+      0.93
+    ]
+  },
+  "hw5_scattering_off_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_scattering_off_cup.png",
+    "width": 68,
+    "height": 67,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\scattering_off.png",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  },
+  "hw5_scattering_off_ceiling": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_scattering_off_ceiling.png",
+    "width": 144,
+    "height": 38,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\scattering_off.png",
+    "crop": [
+      0.285,
+      0.295,
+      0.735,
+      0.455
+    ]
+  },
+  "hw5_scattering_off_shadow": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_scattering_off_shadow.png",
+    "width": 122,
+    "height": 51,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\scattering_off.png",
+    "crop": [
+      0.32,
+      0.73,
+      0.7,
+      0.94
+    ]
+  },
+  "hw5_scattering_off_box": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_scattering_off_box.png",
+    "width": 66,
+    "height": 60,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\scattering_off.png",
+    "crop": [
+      0.445,
+      0.43,
+      0.65,
+      0.68
+    ]
+  },
+  "hw5_textures_off": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_textures_off.png",
+    "width": 173,
+    "height": 168,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\textures_off.png",
+    "crop": [
+      0.25,
+      0.23,
+      0.79,
+      0.93
+    ]
+  },
+  "hw5_textures_off_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_textures_off_cup.png",
+    "width": 68,
+    "height": 67,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\textures_off.png",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  },
+  "hw5_textures_off_ceiling": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_textures_off_ceiling.png",
+    "width": 144,
+    "height": 38,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\textures_off.png",
+    "crop": [
+      0.285,
+      0.295,
+      0.735,
+      0.455
+    ]
+  },
+  "hw5_textures_off_shadow": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_textures_off_shadow.png",
+    "width": 122,
+    "height": 51,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\textures_off.png",
+    "crop": [
+      0.32,
+      0.73,
+      0.7,
+      0.94
+    ]
+  },
+  "hw5_textures_off_box": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5_textures_off_box.png",
+    "width": 66,
+    "height": 60,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5\\textures_off.png",
+    "crop": [
+      0.445,
+      0.43,
+      0.65,
+      0.68
+    ]
+  },
+  "hw5hi_absorption_off_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5hi_absorption_off_cup.png",
+    "width": 134,
+    "height": 135,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5_cup\\absorption_off.png",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  },
+  "hw5hi_baseline_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5hi_baseline_cup.png",
+    "width": 134,
+    "height": 135,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5_cup\\baseline.png",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  },
+  "hw5hi_refraction_off_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5hi_refraction_off_cup.png",
+    "width": 134,
+    "height": 135,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5_cup\\refraction_off.png",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  },
+  "hw5hi_scattering_off_cup": {
+    "path": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\assets\\hw5hi_scattering_off_cup.png",
+    "width": 134,
+    "height": 135,
+    "source": "D:\\Workspace\\Computer Graphics\\HW5\\ppt\\.demo_day_revision2_20261209\\captures_hw5_cup\\scattering_off.png",
+    "crop": [
+      0.32,
+      0.64,
+      0.53,
+      0.92
+    ]
+  }
+}

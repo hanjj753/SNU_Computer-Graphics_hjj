@@ -111,8 +111,8 @@ def power_heuristic(a, b):
 
 @njit(cache=True, inline="always")
 def emitter_weight(light, cosine):
-    """Peak-radiance cosine-power emission; old 8-value lights are Lambertian."""
-    power = light[8] if len(light) > 8 else 0.0
+    """Peak-radiance cosine-power emission."""
+    power = light[8]
     return max(0.0, cosine) ** power
 
 

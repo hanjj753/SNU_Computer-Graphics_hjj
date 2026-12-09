@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="890" viewBox="0 0 2000 890">
+<rect width="100%" height="100%" fill="white"/>
+<text x="1000" y="38" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="58" font-weight="700" text-anchor="middle" dominant-baseline="hanging" fill="#20252B">12-bin SAH 분할</text>
+<text x="100" y="145" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="46" font-weight="400" text-anchor="start" dominant-baseline="hanging" fill="#20252B">① 한 축의 중심 좌표 범위를 12개 bin으로 나눔</text>
+<text x="700" y="236" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="40" font-weight="700" text-anchor="middle" dominant-baseline="hanging" fill="#B42318">선택된 경계 예시</text>
+<circle cx="1515" cy="252" r="10" fill="#20252B"/>
+<text x="1544" y="232" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="36" font-weight="400" text-anchor="start" dominant-baseline="hanging" fill="#66717D">삼각형 AABB 중심</text>
+<rect x="100" y="310" width="150" height="140" fill="#EDF5FC" stroke="#AEB7C1" stroke-width="3"/>
+<circle cx="175" cy="380" r="13" fill="#2563A6"/>
+<text x="175" y="471" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="38" font-weight="400" text-anchor="middle" dominant-baseline="hanging" fill="#66717D">1</text>
+<rect x="250" y="310" width="150" height="140" fill="#EDF5FC" stroke="#AEB7C1" stroke-width="3"/>
+<circle cx="325" cy="380" r="13" fill="#2563A6"/>
+<text x="325" y="471" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="38" font-weight="400" text-anchor="middle" dominant-baseline="hanging" fill="#66717D">2</text>
+<rect x="400" y="310" width="150" height="140" fill="#EDF5FC" stroke="#AEB7C1" stroke-width="3"/>
+<text x="475" y="471" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="38" font-weight="400" text-anchor="middle" dominant-baseline="hanging" fill="#66717D">3</text>
+<rect x="550" y="310" width="150" height="140" fill="#EDF5FC" stroke="#AEB7C1" stroke-width="3"/>
+<circle cx="625" cy="352" r="13" fill="#2563A6"/>
+<circle cx="625" cy="407" r="13" fill="#2563A6"/>
+<text x="625" y="471" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="38" font-weight="400" text-anchor="middle" dominant-baseline="hanging" fill="#66717D">4</text>
+<rect x="700" y="310" width="150" height="140" fill="#FFF3E9" stroke="#AEB7C1" stroke-width="3"/>
+<text x="775" y="471" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="38" font-weight="400" text-anchor="middle" dominant-baseline="hanging" fill="#66717D">5</text>
+<rect x="850" y="310" width="150" height="140" fill="#FFF3E9" stroke="#AEB7C1" stroke-width="3"/>
+<text x="925" y="471" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="38" font-weight="400" text-anchor="middle" dominant-baseline="hanging" fill="#66717D">6</text>
+<rect x="1000" y="310" width="150" height="140" fill="#FFF3E9" stroke="#AEB7C1" stroke-width="3"/>
+<text x="1075" y="471" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="38" font-weight="400" text-anchor="middle" dominant-baseline="hanging" fill="#66717D">7</text>
+<rect x="1150" y="310" width="150" height="140" fill="#FFF3E9" stroke="#AEB7C1" stroke-width="3"/>
+<text x="1225" y="471" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="38" font-weight="400" text-anchor="middle" dominant-baseline="hanging" fill="#66717D">8</text>
+<rect x="1300" y="310" width="150" height="140" fill="#FFF3E9" stroke="#AEB7C1" stroke-width="3"/>
+<circle cx="1375" cy="352" r="13" fill="#B76722"/>
+<circle cx="1375" cy="407" r="13" fill="#B76722"/>
+<text x="1375" y="471" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="38" font-weight="400" text-anchor="middle" dominant-baseline="hanging" fill="#66717D">9</text>
+<rect x="1450" y="310" width="150" height="140" fill="#FFF3E9" stroke="#AEB7C1" stroke-width="3"/>
+<text x="1525" y="471" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="38" font-weight="400" text-anchor="middle" dominant-baseline="hanging" fill="#66717D">10</text>
+<rect x="1600" y="310" width="150" height="140" fill="#FFF3E9" stroke="#AEB7C1" stroke-width="3"/>
+<text x="1675" y="471" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="38" font-weight="400" text-anchor="middle" dominant-baseline="hanging" fill="#66717D">11</text>
+<rect x="1750" y="310" width="150" height="140" fill="#FFF3E9" stroke="#AEB7C1" stroke-width="3"/>
+<circle cx="1825" cy="352" r="13" fill="#B76722"/>
+<circle cx="1825" cy="407" r="13" fill="#B76722"/>
+<text x="1825" y="471" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="38" font-weight="400" text-anchor="middle" dominant-baseline="hanging" fill="#66717D">12</text>
+<line x1="700" y1="290" x2="700" y2="454" stroke="#B42318" stroke-width="7"/>
+<line x1="100" y1="530" x2="700" y2="530" stroke="#2563A6" stroke-width="4"/>
+<line x1="100" y1="522" x2="100" y2="539" stroke="#2563A6" stroke-width="4"/>
+<line x1="700" y1="522" x2="700" y2="539" stroke="#2563A6" stroke-width="4"/>
+<line x1="700" y1="530" x2="1900" y2="530" stroke="#B76722" stroke-width="4"/>
+<line x1="1900" y1="522" x2="1900" y2="539" stroke="#B76722" stroke-width="4"/>
+<text x="400" y="548" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="40" font-weight="400" text-anchor="middle" dominant-baseline="hanging" fill="#2563A6">왼쪽 L: 4개</text>
+<text x="1300" y="548" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="40" font-weight="400" text-anchor="middle" dominant-baseline="hanging" fill="#B76722">오른쪽 R: 4개</text>
+<text x="100" y="633" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="46" font-weight="400" text-anchor="start" dominant-baseline="hanging" fill="#20252B">② 11개 경계마다 비용 계산:  C = A_L × N_L + A_R × N_R</text>
+<text x="155" y="703" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="38" font-weight="400" text-anchor="start" dominant-baseline="hanging" fill="#66717D">A: 자식 AABB의 표면적     N: 포함된 삼각형 수</text>
+<text x="100" y="800" font-family="HCR Dotum, Malgun Gothic, sans-serif" font-size="46" font-weight="400" text-anchor="start" dominant-baseline="hanging" fill="#20252B">③ x·y·z축의 후보 중 비용이 가장 작은 경계로 분할</text>
+</svg>

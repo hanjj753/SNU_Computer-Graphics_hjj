@@ -1,0 +1,21 @@
+{
+  "source": "HW4/code/main.py",
+  "resolution": [
+    960,
+    720
+  ],
+  "exposure": 2.4,
+  "method": "Hidden window; in-memory shader guards only; original runtime source unchanged",
+  "variants": [
+    "baseline",
+    "shadows_off",
+    "indirect_off",
+    "planar_off",
+    "refraction_off",
+    "transmission_off"
+  ],
+  "refraction_off": "Disable background UV displacement for cup and water; Fresnel/absorption/frost remain",
+  "transmission_off": "Water/cup transmitted-shadow attenuation forced to 1; opaque shadow map unchanged",
+  "indirect_off": "ceiling_indirect returns zero, including baked ceiling map contribution",
+  "planar_off": "Existing PlanarReflections.enabled toggle (PVC and coated box front)"
+}

@@ -102,9 +102,9 @@ def upload_scene(scene, precision="float32"):
     return SceneBuffers(*arrays)
 
 
-def render_cuda(scene, config, options, progress=None, pass_spp=8, aovs=None, *,
+def render_cuda(scene, config, options, progress=None, pass_spp=8, *,
                 precision="float32", device_index=0, threads_per_block=64,
-                tile_pixels=16384, samples_per_launch=8, camera_override=None):
+                tile_pixels=16384, samples_per_launch=8):
     options.validate()
     if precision not in ("float32", "float64"):
         raise ValueError("CUDA precision must be float32 or float64")
@@ -130,41 +130,36 @@ def render_cuda(scene, config, options, progress=None, pass_spp=8, aovs=None, *,
     # the pixel tile. This also supports large images without one stack per pixel
     # in a single enormous launch.
     estimated = sum(a.size * (dtype.itemsize if a.dtype.kind == "f" else a.dtype.itemsize) for a in scene)
-    estimated += pixels * (3 * 8 * 2 + 2 * 8) + tile_pixels * 8192
+    estimated += pixels * (3 * 8 + 2 * 8) + tile_pixels * 8192
     if estimated > info["free_memory_bytes"] * .85:
         raise ValueError("Insufficient free GPU memory for image and bounded path stacks; reduce resolution or CUDA tile size")
     started = time.perf_counter()
     dscene = upload_scene(scene, precision)
-    camera = np.ascontiguousarray(camera_buffer(config, options) if camera_override is None
-                                 else camera_override, dtype=dtype)
-    if camera.shape != (5, 3) or not np.isfinite(camera).all():
-        raise ValueError("CUDA camera must be a finite 5x3 camera buffer")
+    camera = np.ascontiguousarray(camera_buffer(config), dtype=dtype)
     flags = np.asarray([options.use_bvh, options.shadows, options.reflections, options.refraction,
                         options.indirect, options.textures, options.antialias, options.hard_shadows,
                         options.absorption], dtype=np.int64)
     dcamera, dflags = cuda.to_device(camera), cuda.to_device(flags)
     dimage = cuda.to_device(np.zeros((height, width, 3), dtype=np.float64))
-    dmoments = cuda.to_device(np.zeros((height, width, 3), dtype=np.float64))
     dcounters = cuda.to_device(np.zeros((pixels, 2), dtype=np.int64))
     cuda.synchronize()
     transfer_seconds = time.perf_counter() - started
-    from cuda_kernels import build_kernels
-    kernel, _, _ = build_kernels(precision)
+    from cuda_kernels import build_kernel
+    kernel = build_kernel(precision)
     warm_started = time.perf_counter()
     scratch = cuda.to_device(np.zeros((1, 1, 3), dtype=np.float64))
-    scratch_moments = cuda.to_device(np.zeros((1, 1, 3), dtype=np.float64))
     scratch_counts = cuda.to_device(np.zeros((1, 2), dtype=np.int64))
     try:
         with _cuda_compile_context():
             kernel[1, threads_per_block](dscene, dcamera, dflags, 1, 1, options.spp, 0, 1,
                                         min(options.max_depth, 2), options.diffuse_bounces,
                                         options.light_samples, options.seed, scratch,
-                                        scratch_moments, scratch_counts, 0, 1)
+                                        scratch_counts, 0, 1)
             cuda.synchronize()
     except Exception as exc:
         raise RuntimeError("CUDA kernel compilation/execution failed: " + str(exc)) from exc
     warm_seconds = time.perf_counter() - warm_started
-    del scratch, scratch_moments, scratch_counts
+    del scratch, scratch_counts
     started = time.perf_counter()
     render_seconds = 0.
     with _cuda_compile_context():
@@ -179,7 +174,7 @@ def render_cuda(scene, config, options, progress=None, pass_spp=8, aovs=None, *,
                     kernel[blocks, threads_per_block](dscene, dcamera, dflags, width, height, options.spp,
                                                        sample_start, sample_stop, options.max_depth,
                                                        options.diffuse_bounces, options.light_samples,
-                                                       options.seed, dimage, dmoments, dcounters,
+                                                       options.seed, dimage, dcounters,
                                                        pixel_start, pixel_stop)
             cuda.synchronize()
             render_seconds += time.perf_counter() - batch_started
@@ -188,9 +183,6 @@ def render_cuda(scene, config, options, progress=None, pass_spp=8, aovs=None, *,
     transfer_started = time.perf_counter()
     linear = dimage.copy_to_host() / options.spp
     counters = dcounters.copy_to_host()
-    if aovs is not None:
-        moments = dmoments.copy_to_host()
-        aovs["variance"] = np.maximum(0., moments / options.spp - linear * linear) / max(1, options.spp - 1)
     output_transfer_seconds = time.perf_counter() - transfer_started
     if not np.isfinite(linear).all():
         raise RuntimeError("CUDA produced non-finite radiance")
@@ -204,6 +196,4 @@ def render_cuda(scene, config, options, progress=None, pass_spp=8, aovs=None, *,
              "rays": int(counters[:, 0].sum()), "triangle_tests": int(counters[:, 1].sum()),
              "linear_mean": linear.mean(axis=(0, 1)).tolist(), "linear_max": float(linear.max()),
              "rays_per_second": int(counters[:, 0].sum()) / max(render_seconds, 1e-12)}
-    if camera_override is not None:
-        stats["camera_override"] = camera.tolist()
     return linear, stats

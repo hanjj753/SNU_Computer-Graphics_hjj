@@ -1,0 +1,41 @@
+{
+  "conversion": "chart_data_snapshot",
+  "converted_chart_count": 2,
+  "converted_charts": [
+    {
+      "chart_part": "ppt/charts/chart1.xml",
+      "owner_slide": 11,
+      "point_count": 2,
+      "series_count": 1,
+      "source_note": "HW5 Report_2024-10189-\ud55c\uc7ac\uc900_\uc218\uc8154.pdf, p.10. \uac1c\ubc1c \uc911 \uc18c\ud615 \uc7a5\uba74\uc758 3\ud68c \ub80c\ub354 \uc2dc\uac04 \uc911\uc559\uac12, \ub2e8\uc704 \ucd08. \uac01 \ucc28\ud2b8\uc758 \uc870\uac74\uc740 \ud574\ub2f9 \uc2ac\ub77c\uc774\ub4dc \ubc1c\ud45c\uc790 \ub178\ud2b8\uc5d0 \uae30\ub85d.",
+      "workbook_part": "ppt/embeddings/chart-data-snapshot-001.xlsx"
+    },
+    {
+      "chart_part": "ppt/charts/chart2.xml",
+      "owner_slide": 11,
+      "point_count": 2,
+      "series_count": 1,
+      "source_note": "HW5 Report_2024-10189-\ud55c\uc7ac\uc900_\uc218\uc8154.pdf, p.10. \uac1c\ubc1c \uc911 \uc18c\ud615 \uc7a5\uba74\uc758 3\ud68c \ub80c\ub354 \uc2dc\uac04 \uc911\uc559\uac12, \ub2e8\uc704 \ucd08. \uac01 \ucc28\ud2b8\uc758 \uc870\uac74\uc740 \ud574\ub2f9 \uc2ac\ub77c\uc774\ub4dc \ubc1c\ud45c\uc790 \ub178\ud2b8\uc5d0 \uae30\ub85d.",
+      "workbook_part": "ppt/embeddings/chart-data-snapshot-002.xlsx"
+    }
+  ],
+  "detected_chart_owner_slides": [
+    11
+  ],
+  "experimental": true,
+  "input_sha256": "a246b6ebcdbcaa0bd00694877f3f8a8c4ed6d40ad660b032af25a79ed3be1c34",
+  "new_formulas_describe_snapshot_only": true,
+  "output_bytes": 17736664,
+  "output_sha256": "94426048f787af97a94a53eeda8f13828e6d1b668a31c4a0cc9688b6b4b0b010",
+  "portable_chart_validation_passed": true,
+  "portable_validated_owner_slides": [
+    11
+  ],
+  "preserved_existing_workbook_chart_count": 0,
+  "preserved_existing_workbook_charts": [],
+  "schema_version": "experimental.literal-chart-workbook-snapshot.v1",
+  "source_formula_required_slides": [],
+  "source_formulas_preserved": false,
+  "source_workbook_preserved": false,
+  "source_workbook_required_slides": []
+}

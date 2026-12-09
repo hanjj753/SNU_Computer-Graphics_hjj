@@ -1,0 +1,22 @@
+﻿수정3 보고서 삽입용 그림
+
+1. 8쪽 <BVH 구현 관련 이미지 추가>
+파일: 01_bvh_implementation.png
+편집 가능한 벡터 원본: 01_bvh_implementation.svg
+캡션 예시: BVH의 AABB 계층, 가까운 자식 우선 탐색과 12-bin SAH 분할. 8개 삼각형으로 단순화한 예시이며, 실제 장면의 BVH는 삼각형 12,196개, 노드 7,667개, 최대 깊이 19이다.
+그림 속 예시는 현재 bvh.py의 build_bvh()로 구축해 좌우 leaf가 각각 4개인지 확인하였다. 원본 BVH 구축 코드는 변경하지 않았다.
+
+2. 10쪽 <세 개 비교 사진>
+파일: 02_real_hw4_hw5.png
+캡션 예시: 실제 사진(4128×3096), HW4(960×720), HW5(2560×1920, 32768 spp) 비교. 전체 프레임을 유지한 채 같은 크기로 맞추었으며 밝기·대비·색은 따로 보정하지 않았다. HW4의 HUD는 원본 그대로이다.
+
+3. 10쪽 <최종 사진>
+파일: 03_final_render.png
+캡션 예시: 최종 HW5 렌더링. 2560×1920, 32768 spp, CUDA FP32 경로·FP64 누적, GPU tile 131072, denoising 미사용.
+HW5/code/outputs/rendered_cornell_box.png를 변경 없이 복사하였다.
+
+최신 결과의 JSON 기록
+render_seconds = 18481.408 s (약 5시간 8분 1초)
+elapsed_seconds = 18776.331 s (약 5시간 12분 56초)
+광학 설정: exposure=2.0, 플라스틱 scattering=12.0, 상자 앞면 exponent=200.0
+render_seconds는 JIT·upload·진행 이미지 저장을 제외한 커널 launch 및 동기화 시간이다. elapsed_seconds 역시 장면 로딩 등 프로그램 전체 시간과는 다르다.

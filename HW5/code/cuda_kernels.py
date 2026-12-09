@@ -13,7 +13,7 @@ from numba import cuda, float32, float64, int32
 
 
 @lru_cache(maxsize=2)
-def _build_kernels(precision="float32"):
+def build_kernel(precision="float32"):
     if precision not in ("float32", "float64"):
         raise ValueError("CUDA precision must be float32 or float64")
     real = float32 if precision == "float32" else float64
@@ -104,7 +104,7 @@ def _build_kernels(precision="float32"):
 
     @cuda.jit(device=True, inline=True)
     def interface_roughness(material):
-        return material[17] if len(material) > 17 else real(0.0)
+        return material[17]
 
     @cuda.jit(device=True, inline=False)
     def visible_ggx_normal(direction, normal, alpha, u, v):
@@ -150,8 +150,8 @@ def _build_kernels(precision="float32"):
 
     @cuda.jit(device=True, inline=True)
     def emitter_weight(light, cosine):
-        """Peak-radiance cosine-power emission; old 8-value lights are Lambertian."""
-        power = light[8] if len(light) > 8 else real(0.0)
+        """Peak-radiance cosine-power emission."""
+        power = light[8]
         return max(real(0.0), cosine) ** power
 
     @cuda.jit(device=True, inline=False)
@@ -165,7 +165,7 @@ def _build_kernels(precision="float32"):
 
     @cuda.jit(device=True, inline=True)
     def scattering_coefficient(material):
-        return material[15] if len(material) > 15 else real(0.0)
+        return material[15]
 
     @cuda.jit(device=True, inline=True)
     def free_flight(sigma_s, uniform):
@@ -187,7 +187,7 @@ def _build_kernels(precision="float32"):
         The shell thickness is derived from the cup geometry. This correction is
         only used for direct light sampled from a scattering event, not camera rays.
         """
-        thickness = material[16] if len(material) > 16 else real(0.0)
+        thickness = material[16]
         if thickness <= real(0.0):
             return distance
         cosine = min(real(1.0), max(real(0.0), abs(outside_cosine)))
@@ -234,7 +234,9 @@ def _build_kernels(precision="float32"):
         return near
 
     @cuda.jit(device=True, inline=False)
-    def intersect(origin, direction, scene, use_bvh=True, limit=real(1e+30), skip_triangle=-1):
+    def intersect(origin, direction, scene, use_bvh, limit, skip_triangle):
+        # Older CUDA compilers do not fold omitted device-function arguments.
+        # Keep this signature and every device call fully explicit.
         limit = real(limit)
         closest, hit, hu, hv, tests = (limit, -1, real(0.0), real(0.0), 0)
         if not use_bvh:
@@ -333,7 +335,7 @@ def _build_kernels(precision="float32"):
         return size
 
     @cuda.jit(device=True, inline=False)
-    def shadow_transmittance(origin, direction, distance, scene, flags, initial_media, initial_size, volume_connection=False):
+    def shadow_transmittance(origin, direction, distance, scene, flags, initial_media, initial_size, volume_connection):
         """Colored visibility along a straight light connection.
 
         Fresnel and Beer–Lambert account for thin plastic and water. Refractive
@@ -463,7 +465,8 @@ def _build_kernels(precision="float32"):
         diffuse_depth, ray_count, triangle_tests = (0, 0, 0)
         eta_scale = real(1.0)
         for depth in range(max_depth):
-            t, hit, u, v, tests = intersect(origin, direction, scene, flags[0] != 0)
+            t, hit, u, v, tests = intersect(origin, direction, scene, flags[0] != 0,
+                                           real(1e+30), -1)
             ray_count += 1
             triangle_tests += tests
             if hit < 0:
@@ -618,7 +621,7 @@ def _build_kernels(precision="float32"):
                 visibility = (real(1.0), real(1.0), real(1.0))
                 if flags[1]:
                     shadow_origin = (point[0] + wi[0] * EPSILON * real(4.0), point[1] + wi[1] * EPSILON * real(4.0), point[2] + wi[2] * EPSILON * real(4.0))
-                    visibility, count, rays = shadow_transmittance(shadow_origin, wi, distance - EPSILON * real(8.0), scene, flags, media, media_size)
+                    visibility, count, rays = shadow_transmittance(shadow_origin, wi, distance - EPSILON * real(8.0), scene, flags, media, media_size, False)
                     triangle_tests += count
                     ray_count += rays
                 light_pdf = distance2 / (light_cosine * scene.light[3] * scene.light[4])
@@ -663,24 +666,18 @@ def _build_kernels(precision="float32"):
         return ((radiance[0], radiance[1], radiance[2]), ray_count, triangle_tests)
 
     @cuda.jit(device=True, inline=True)
-    def camera_ray(camera, width, height, x, y, jx, jy, lens_u, lens_v):
-        scale = camera[4, 0]
+    def camera_ray(camera, width, height, x, y, jx, jy):
+        scale = camera[12]
         sx = (real(2.0) * (x + jx) / width - real(1.0)) * width / height * scale
         sy = (real(1.0) - real(2.0) * (y + jy) / height) * scale
-        d = normalize((camera[1, 0] + sx * camera[2, 0] + sy * camera[3, 0], camera[1, 1] + sx * camera[2, 1] + sy * camera[3, 1], camera[1, 2] + sx * camera[2, 2] + sy * camera[3, 2]))
-        origin = (camera[0, 0], camera[0, 1], camera[0, 2])
-        if camera[4, 1] > real(0.0):
-            r, angle = (camera[4, 1] * math.sqrt(lens_u), real(2.0) * PI * lens_v)
-            dx, dy = (r * math.cos(angle), r * math.sin(angle))
-            distance = camera[4, 2] / dot(d, camera[1])
-            focus = (origin[0] + d[0] * distance, origin[1] + d[1] * distance, origin[2] + d[2] * distance)
-            origin = (origin[0] + dx * camera[2, 0] + dy * camera[3, 0], origin[1] + dx * camera[2, 1] + dy * camera[3, 1], origin[2] + dx * camera[2, 2] + dy * camera[3, 2])
-            d = normalize((focus[0] - origin[0], focus[1] - origin[1], focus[2] - origin[2]))
-        return (origin, d)
+        direction = normalize((camera[3] + sx * camera[6] + sy * camera[9],
+                               camera[4] + sx * camera[7] + sy * camera[10],
+                               camera[5] + sx * camera[8] + sy * camera[11]))
+        return ((camera[0], camera[1], camera[2]), direction)
 
     @cuda.jit
     def render_pass(scene, camera, flags, width, height, total_spp, start, stop,
-                    max_depth, diffuse_limit, light_samples, seed, image, moments,
+                    max_depth, diffuse_limit, light_samples, seed, image,
                     counters, pixel_start, pixel_stop):
         pixel = pixel_start + cuda.grid(1)
         if pixel >= pixel_stop:
@@ -699,93 +696,16 @@ def _build_kernels(precision="float32"):
                     jx, jy = a, (radical_inverse(sample) + b) % real(1.)
             else:
                 jx, jy = real(.5), real(.5)
-            state, lu = random_float(state)
-            state, lv = random_float(state)
-            origin, direction = camera_ray(camera, real(width), real(height), real(x), real(y), jx, jy, lu, lv)
+            # Retain the established path stream for reproducible render samples.
+            state, _ = random_float(state)
+            state, _ = random_float(state)
+            origin, direction = camera_ray(camera, real(width), real(height), real(x), real(y), jx, jy)
             color, rays, tests = trace_path(origin, direction, scene, flags, max_depth,
                                             diffuse_limit, light_samples, state)
             for channel in range(3):
                 value = float64(color[channel])
                 image[y, x, channel] += value
-                moments[y, x, channel] += value * value
             counters[pixel, 0] += rays
             counters[pixel, 1] += tests
 
-    @cuda.jit
-    def trace_rays(scene, flags, origins, directions, seeds, max_depth, diffuse_limit,
-                   light_samples, colors, counters):
-        i = cuda.grid(1)
-        if i >= origins.shape[0]:
-            return
-        origin = (real(origins[i, 0]), real(origins[i, 1]), real(origins[i, 2]))
-        direction = (real(directions[i, 0]), real(directions[i, 1]), real(directions[i, 2]))
-        color, rays, tests = trace_path(origin, direction, scene, flags, max_depth,
-                                        diffuse_limit, light_samples, seeds[i])
-        for channel in range(3):
-            colors[i, channel] = color[channel]
-        counters[i, 0], counters[i, 1] = rays, tests
-
-    @cuda.jit
-    def intersect_rays(scene, origins, directions, use_bvh, hits, values):
-        i = cuda.grid(1)
-        if i >= origins.shape[0]:
-            return
-        origin = (real(origins[i, 0]), real(origins[i, 1]), real(origins[i, 2]))
-        direction = (real(directions[i, 0]), real(directions[i, 1]), real(directions[i, 2]))
-        t, hit, u, v, tests = intersect(origin, direction, scene, use_bvh)
-        hits[i] = hit
-        values[i, 0], values[i, 1], values[i, 2], values[i, 3] = t, u, v, tests
-
-    @cuda.jit
-    def probe_pixel_block(scene, camera, flags, width, height, total_spp, first_group,
-                          max_depth, diffuse_limit, light_samples, seed, pixel_start,
-                          colors, counters):
-        """Replay aligned 64-pixel blocks in independent original 8-spp groups.
-
-        Keeping the original lane/sample grouping makes sparse probes comparable
-        to a full render, while the independent groups still occupy the GPU.
-        Every lane is recorded so the compiler retains the surrounding ray work.
-        """
-        lane = np.int64(cuda.threadIdx.x)
-        pixel = pixel_start + lane
-        if lane >= 64 or pixel >= width * height:
-            return
-        first = (first_group + np.int64(cuda.blockIdx.x)) * 8
-        last = min(first + 8, total_spp)
-        if first >= total_spp:
-            return
-        x, y = pixel % width, pixel // width
-        side = int(math.sqrt(real(total_spp)))
-        for sample in range(first, last):
-            state = sample_seed(pixel, sample, seed)
-            state, a = random_float(state)
-            state, b = random_float(state)
-            if flags[6]:
-                if side * side == total_spp:
-                    jx = (real(sample % side) + a) / real(side)
-                    jy = (real(sample // side) + b) / real(side)
-                else:
-                    jx, jy = a, (radical_inverse(sample) + b) % real(1.)
-            else:
-                jx, jy = real(.5), real(.5)
-            state, lu = random_float(state)
-            state, lv = random_float(state)
-            origin, direction = camera_ray(camera, real(width), real(height), real(x), real(y), jx, jy, lu, lv)
-            color, rays, tests = trace_path(origin, direction, scene, flags, max_depth,
-                                            diffuse_limit, light_samples, state)
-            for channel in range(3):
-                colors[sample, lane, channel] = float64(color[channel])
-            counters[sample, lane, 0] = rays
-            counters[sample, lane, 1] = tests
-
-    return render_pass, trace_rays, intersect_rays, probe_pixel_block
-
-
-def build_kernels(precision="float32"):
-    """The three production render / ray / intersection entry points."""
-    return _build_kernels(precision)[:3]
-
-
-def build_pixel_probe(precision="float32"):
-    """Diagnostic kernel; no full image or postprocessing is performed."""
-    return _build_kernels(precision)[3]
+    return render_pass

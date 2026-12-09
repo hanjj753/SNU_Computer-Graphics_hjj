@@ -1,0 +1,80 @@
+[
+  {
+    "slide": 2,
+    "title": "그림자 맵",
+    "off": "hw4_shadows_off",
+    "on": "hw4_baseline"
+  },
+  {
+    "slide": 3,
+    "title": "다중 간접광",
+    "off": "hw4_indirect_off",
+    "on": "hw4_baseline"
+  },
+  {
+    "slide": 4,
+    "title": "평면 반사",
+    "off": "hw4_planar_off",
+    "on": "hw4_baseline"
+  },
+  {
+    "slide": 5,
+    "title": "화면 공간 굴절",
+    "off": "hw4_refraction_off_cup",
+    "on": "hw4_baseline_cup"
+  },
+  {
+    "slide": 6,
+    "title": "컵과 물의 투과 그림자",
+    "off": "hw4_transmission_off_cup",
+    "on": "hw4_baseline_cup"
+  },
+  {
+    "slide": 7,
+    "title": "사진 기반 텍스처",
+    "off": "hw5_textures_off_box",
+    "on": "hw5_baseline_box"
+  },
+  {
+    "slide": 8,
+    "title": "간접광",
+    "off": "hw5_indirect_off",
+    "on": "hw5_baseline"
+  },
+  {
+    "slide": 9,
+    "title": "면광원과 부드러운 그림자",
+    "off": "hw5_hard_shadow",
+    "on": "hw5_baseline"
+  },
+  {
+    "slide": 10,
+    "title": "광택 반사",
+    "off": "hw5_reflection_off",
+    "on": "hw5_baseline"
+  },
+  {
+    "slide": 11,
+    "title": "컵과 물의 굴절",
+    "off": "hw5hi_refraction_off_cup",
+    "on": "hw5hi_baseline_cup"
+  },
+  {
+    "slide": 12,
+    "title": "매질의 RGB 흡수",
+    "off": "hw5hi_absorption_off_cup",
+    "on": "hw5hi_baseline_cup"
+  },
+  {
+    "slide": 13,
+    "title": "반투명 컵의 체적 산란",
+    "off": "hw5hi_scattering_off_cup",
+    "on": "hw5hi_baseline_cup"
+  },
+  {
+    "slide": 14,
+    "title": "픽셀 내부 supersampling",
+    "off": "hw5_aa_off_box",
+    "on": "hw5_baseline_box"
+  }
+]
